@@ -1,0 +1,698 @@
+/* The tokens of dewey-audiobooks web/src/styles/globals.css, under the same names. Infima sets color-scheme from the
+   theme switch, so the light-dark() pairs follow it. */
+:root {
+  --background: light-dark(oklch(0.985 0.004 255), #29323e);
+  --foreground: light-dark(oklch(0.24 0.02 255), #eeeeee);
+  --card: light-dark(oklch(0.955 0.007 255), #232b35);
+  --popover: light-dark(oklch(0.935 0.009 255), #1e252d);
+  --muted: light-dark(oklch(0.95 0.008 255), #2f3a47);
+  --muted-foreground: light-dark(oklch(0.5 0.02 255), #b7c0cb);
+  --accent: light-dark(oklch(0.9 0.012 255), #3f4752);
+  --destructive: light-dark(oklch(0.577 0.245 27.325), oklch(0.704 0.191 22.216));
+  --border: light-dark(#0000001a, #ffffff1a);
+  --ring: light-dark(oklch(0.65 0.02 255), #6b7684);
+  --primary: #a13e29;
+  --radius: 0.625rem;
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-xl: calc(var(--radius) * 1.4);
+
+  /* As text, --primary is too dark for the dark background. */
+  --link: light-dark(#a13e29, #e59073);
+  --link-hover: light-dark(#712b1d, #eeb8a4);
+
+  --code-string: light-dark(oklch(0.48 0.11 155), oklch(0.8 0.11 155));
+  --code-number: light-dark(oklch(0.5 0.14 255), oklch(0.8 0.1 255));
+
+  /* Space around the floating navbar and sidebar. */
+  --gap: 0.75rem;
+  --bar-height: 4rem;
+}
+
+/* Infima sets its dark values on html[data-theme='dark'], so a plain :root would lose to them. */
+html[data-theme] {
+  --ifm-color-primary: var(--link);
+  --ifm-color-primary-dark: var(--link-hover);
+  --ifm-color-primary-darker: var(--link-hover);
+  --ifm-color-primary-darkest: var(--link-hover);
+  --ifm-color-primary-light: var(--link);
+  --ifm-color-primary-lighter: var(--link);
+  --ifm-color-primary-lightest: var(--link);
+  --ifm-link-hover-color: var(--link-hover);
+  --ifm-color-danger: var(--destructive);
+  --ifm-color-emphasis-200: var(--border);
+  --ifm-color-emphasis-300: var(--border);
+  --ifm-toc-border-color: var(--border);
+  --ifm-table-border-color: var(--border);
+  --ifm-table-stripe-background: transparent;
+  --ifm-hr-background-color: var(--border);
+  --ifm-background-color: var(--background);
+  --ifm-background-surface-color: var(--card);
+  --ifm-font-color-base: var(--foreground);
+  --ifm-font-color-secondary: var(--muted-foreground);
+  --ifm-color-content-secondary: var(--muted-foreground);
+  --ifm-code-background: var(--popover);
+  --ifm-pre-background: var(--card);
+  --ifm-font-family-base: 'Geist', sans-serif;
+  --ifm-font-family-monospace: 'Geist Mono', monospace;
+  --ifm-heading-font-weight: 600;
+  --ifm-global-radius: var(--radius);
+  --ifm-code-border-radius: var(--radius-md);
+  --ifm-pre-border-radius: var(--radius-xl);
+  --ifm-navbar-background-color: var(--card);
+  --ifm-navbar-height: calc(var(--bar-height) + var(--gap));
+  --ifm-footer-background-color: transparent;
+  --ifm-footer-color: var(--muted-foreground);
+  --ifm-footer-padding-vertical: 1rem;
+  --ifm-menu-link-sublist-icon: url(/img/icons/chevron-up.svg);
+  --doc-sidebar-width: 17rem;
+}
+
+@media (hover: hover) {
+  ::-webkit-scrollbar {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
+
+  ::-webkit-scrollbar-track {
+    border-radius: 9999px;
+    background: var(--card);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: light-dark(oklch(0.82 0.015 255), var(--muted));
+  }
+}
+
+/* Docusaurus fills some of its icons, which would turn the outlined Lucide ones into blobs. */
+svg.lucide.lucide {
+  fill: none;
+}
+
+/* Navbar. The shadow is a frame in the page color that hides content scrolling past the gap above the bar. */
+.navbar {
+  top: var(--gap);
+  height: var(--bar-height);
+  margin: var(--gap) var(--gap) 0;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-xl);
+  box-shadow: 0 0 0 var(--gap) var(--background);
+}
+
+.navbar .lucide {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.navbar__logo {
+  height: 3rem;
+}
+
+.navbar__title {
+  font-weight: 600;
+}
+
+.navbar__toggle {
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-right: 0.25rem;
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+}
+
+.navbar__toggle:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+/* The search is the navbar's only item, so the menu this button goes back to is empty. */
+.navbar-sidebar__back {
+  display: none;
+}
+
+/* Phone menu header. The paddings line the logo up with the row labels and the close button with the row chevrons. */
+.navbar-sidebar__brand {
+  padding: 0 0.6875rem 0 1.25rem;
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.navbar-sidebar__brand > .margin-right--md {
+  margin: 0 0.25rem 0 auto !important;
+}
+
+.navbar-sidebar__brand > .margin-right--md,
+.navbar-sidebar__close {
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--muted-foreground);
+}
+
+.navbar-sidebar__close {
+  margin-left: 0;
+}
+
+.navbar-sidebar__close .lucide {
+  stroke: currentColor;
+}
+
+.footer {
+  font-size: 0.75rem;
+}
+
+/* Sidebar: a floating card like the app's side menu. */
+@media (min-width: 997px) {
+  body .theme-doc-sidebar-container {
+    margin: var(--gap) 0 0 var(--gap);
+    border: 0;
+    clip-path: none;
+  }
+
+  body .theme-doc-sidebar-container > div {
+    top: calc(var(--ifm-navbar-height) + var(--gap));
+    max-height: calc(100vh - var(--ifm-navbar-height) - 2 * var(--gap));
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: var(--card);
+  }
+
+  body .theme-doc-sidebar-container > div > div {
+    max-height: inherit;
+    padding-top: 0;
+  }
+
+  body .theme-doc-sidebar-container .menu {
+    padding: 0.5rem;
+    scrollbar-gutter: auto;
+  }
+}
+
+.menu {
+  --ifm-menu-color: var(--muted-foreground);
+  --ifm-menu-color-active: var(--foreground);
+  --ifm-menu-color-background-hover: transparent;
+  --ifm-menu-color-background-active: transparent;
+  --ifm-menu-link-padding-vertical: 0.25rem;
+  font-weight: 500;
+}
+
+.menu .menu__list-item:not(:first-child) {
+  margin-top: 0;
+}
+
+.menu .menu__link {
+  min-height: 2rem;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.menu .theme-doc-sidebar-item-link-level-1 > .menu__link,
+.menu .theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link {
+  min-height: 2.5rem;
+}
+
+.menu .theme-doc-sidebar-item-link-level-1 > .menu__link--active {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.menu .menu__caret {
+  color: var(--ifm-menu-color);
+}
+
+.menu .menu__caret::before,
+.menu .menu__link--sublist-caret::after {
+  width: 1rem;
+  min-width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: url(/img/icons/chevron-up.svg) center / 100% no-repeat;
+  filter: none;
+}
+
+.menu .menu__link:hover,
+.menu .menu__list-item-collapsible:hover > .menu__link,
+.menu .menu__list-item-collapsible:hover > .menu__caret,
+.menu .menu__list-item > a.menu__link--active,
+.menu .menu__list-item-collapsible > .menu__link--active {
+  color: var(--ifm-menu-color-active);
+}
+
+/* Nested rows sit on a guide rail, which is the list's ::before. Each row draws its marker over it with ::after,
+   because the OpenAPI theme puts the GET/POST badge in the row's ::before. */
+.menu .menu__list .menu__list {
+  position: relative;
+  margin: 0 0 0 var(--ifm-menu-link-padding-horizontal);
+  padding-left: 0;
+}
+
+.menu .menu__list .menu__list > .menu__list-item > a.menu__link,
+.menu .menu__list .menu__list > .menu__list-item > .menu__list-item-collapsible {
+  position: relative;
+}
+
+.menu .menu__list .menu__list::before,
+.menu .menu__list .menu__list > .menu__list-item > a.menu__link::after,
+.menu .menu__list .menu__list > .menu__list-item > .menu__list-item-collapsible::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  border-radius: 1px;
+}
+
+.menu .menu__list .menu__list::before {
+  background: var(--border);
+}
+
+/* Nested rails are hairlines, so a second level reads as depth rather than as a doubled line next to the first. */
+.menu .menu__list .menu__list .menu__list::before {
+  width: 1px;
+}
+
+.menu .menu__list .menu__list > .menu__list-item > a.menu__link:hover::after,
+.menu .menu__list .menu__list > .menu__list-item > .menu__list-item-collapsible:hover::after {
+  background: var(--ring);
+}
+
+.menu .menu__list .menu__list > .menu__list-item > a.menu__link--active::after,
+.menu .menu__list .menu__list > .menu__list-item > .menu__list-item-collapsible--active::after {
+  background: var(--link);
+}
+
+.breadcrumbs {
+  --ifm-breadcrumb-padding-horizontal: 0;
+  --ifm-breadcrumb-item-background-active: transparent;
+  --ifm-breadcrumb-color-active: var(--foreground);
+  color: var(--muted-foreground);
+}
+
+.breadcrumbs__link:any-link:hover {
+  background: none;
+  color: var(--foreground);
+}
+
+.breadcrumbs__item:not(:last-child)::after {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: 0 0.375rem;
+  background: currentColor;
+  mask: url(/img/icons/chevron-up.svg) center / 100% no-repeat;
+  opacity: 1;
+  transform: rotate(90deg);
+}
+
+.pagination-nav__link {
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+}
+
+.pagination-nav__link:hover {
+  background: var(--accent);
+}
+
+/* Icons the themes draw themselves and offer no component to override for. Their own drawing is hidden and the Lucide
+   icon is masked out of the background. */
+body .aa-SubmitIcon,
+body .aa-ClearIcon,
+body .aa-ItemActionButton svg,
+body .openapi-explorer__code-block-copy-btn-icon,
+body .openapi-explorer__code-block-copy-btn-icon--success,
+body .openapi-explorer__code-block-expand-btn-icon,
+body .openapi-explorer__code-block-expand-btn-icon--success,
+body .openapi-explorer__code-block-exit-btn-icon,
+body .openapi-explorer__code-block-word-wrap-btn-icon,
+body .openapi-schema-expansion__trigger svg,
+body .openapi-markdown__details > summary::before,
+.pagination-nav__link--prev .pagination-nav__label::before,
+.pagination-nav__link--next .pagination-nav__label::after {
+  background: currentColor;
+  filter: none;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+body .aa-SubmitIcon > *,
+body .aa-ClearIcon > *,
+body .aa-ItemActionButton svg > *,
+body .openapi-explorer__code-block-copy-btn-icon > *,
+body .openapi-explorer__code-block-copy-btn-icon--success > *,
+body .openapi-explorer__code-block-expand-btn-icon > *,
+body .openapi-explorer__code-block-expand-btn-icon--success > *,
+body .openapi-explorer__code-block-exit-btn-icon > *,
+body .openapi-explorer__code-block-word-wrap-btn-icon > *,
+body .openapi-schema-expansion__trigger svg > * {
+  display: none;
+}
+
+body button .aa-SubmitIcon,
+body .aa-DetachedContainer .aa-SubmitIcon,
+body .aa-ClearIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--muted-foreground);
+}
+
+body .aa-ItemActionButton svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted-foreground);
+}
+
+.aa-SubmitIcon {
+  --icon: url(/img/icons/search.svg);
+}
+
+.aa-ClearIcon,
+.openapi-explorer__code-block-exit-btn-icon {
+  --icon: url(/img/icons/x.svg);
+}
+
+.aa-ItemActionButton svg {
+  --icon: url(/img/icons/corner-down-left.svg);
+}
+
+.openapi-explorer__code-block-copy-btn-icon {
+  --icon: url(/img/icons/copy.svg);
+}
+
+.openapi-explorer__code-block-copy-btn-icon--success,
+.openapi-explorer__code-block-expand-btn-icon--success {
+  --icon: url(/img/icons/check.svg);
+}
+
+.openapi-explorer__code-block-expand-btn-icon {
+  --icon: url(/img/icons/maximize-2.svg);
+}
+
+.openapi-explorer__code-block-word-wrap-btn-icon {
+  --icon: url(/img/icons/wrap-text.svg);
+}
+
+.openapi-schema-expansion__trigger svg {
+  --icon: url(/img/icons/chevrons-up-down.svg);
+}
+
+.openapi-markdown__details > summary::before,
+.pagination-nav__link--prev .pagination-nav__label::before,
+.pagination-nav__link--next .pagination-nav__label::after {
+  --icon: url(/img/icons/chevron-up.svg);
+}
+
+.pagination-nav__link--prev .pagination-nav__label::before,
+.pagination-nav__link--next .pagination-nav__label::after {
+  content: '';
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  vertical-align: -0.125rem;
+}
+
+.pagination-nav__link--prev .pagination-nav__label::before {
+  margin-right: 0.25rem;
+  transform: rotate(-90deg);
+}
+
+.pagination-nav__link--next .pagination-nav__label::after {
+  margin-left: 0.25rem;
+  transform: rotate(90deg);
+}
+
+body .aa-DetachedContainer .aa-LoadingIndicator {
+  color: var(--muted-foreground);
+}
+
+/* A mask would hide the select's text too, so this file has its own gray that works in both themes. */
+html[data-theme] body select.openapi-explorer__select-input {
+  background-image: url(/img/icons/chevron-down.svg);
+}
+
+/* API reference. The theme marks its own dark card color as !important. */
+html[data-theme] {
+  --openapi-card-background-color: var(--card) !important;
+  --openapi-card-border-radius: var(--radius-xl);
+  --openapi-badge-get: light-dark(oklch(0.52 0.16 255), oklch(0.75 0.12 255));
+  --openapi-badge-post: light-dark(oklch(0.52 0.12 155), oklch(0.75 0.13 155));
+  --openapi-badge-put: light-dark(oklch(0.5 0.18 295), oklch(0.75 0.12 295));
+  --openapi-badge-patch: light-dark(oklch(0.55 0.13 65), oklch(0.78 0.13 75));
+  --openapi-badge-delete: var(--destructive);
+}
+
+/* Tabs look like the app's segmented control. */
+main .tabs {
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: var(--radius);
+  background: var(--popover);
+}
+
+main .tabs .tabs__item.tabs__item {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0.25rem 0.75rem !important;
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  color: var(--muted-foreground);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  opacity: 1;
+  text-transform: none;
+}
+
+main .tabs .tabs__item.tabs__item:hover {
+  border: 0;
+  background: none;
+  color: var(--foreground);
+}
+
+main .tabs .tabs__item.tabs__item.active {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+main .tabs .tabs__item.success.active {
+  color: var(--openapi-badge-post);
+}
+
+main .tabs .tabs__item.danger.active {
+  color: var(--destructive);
+}
+
+main .tabs .openapi-tabs__code-item > span {
+  padding: 0 !important;
+  color: inherit;
+  font-size: inherit;
+  text-transform: none;
+}
+
+main .openapi-tabs__code-item::after {
+  display: none;
+}
+
+/* cURL and Go have a single variant, so there is nothing to choose. */
+main .openapi-tabs__code-container-inner > .tabs:has(> .tabs__item:only-child) {
+  display: none;
+}
+
+/* Search. The plugin's stylesheet loads after this one, so the selectors start with `body` to win over it. */
+.search {
+  position: relative;
+  width: 100%;
+  max-width: 36rem;
+  margin: 0 auto;
+}
+
+.search__keys {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  display: flex;
+  gap: 0.25rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.search__keys kbd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: none;
+  box-shadow: none;
+  color: var(--muted-foreground);
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.search__keys .lucide {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+body .aa-DetachedSearchButton {
+  gap: 0.5rem;
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--popover);
+  font-size: 0.875rem;
+  transition: background-color 150ms;
+}
+
+body .aa-DetachedSearchButton:hover,
+body .aa-DetachedSearchButton:focus {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+body .aa-DetachedSearchButton:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+body .aa-DetachedSearchButtonIcon,
+body .aa-DetachedContainer .aa-Label,
+body .aa-DetachedContainer .aa-SubmitButton {
+  width: auto;
+}
+
+body .aa-DetachedSearchButtonPlaceholder,
+body .aa-Input::placeholder {
+  color: var(--muted-foreground);
+}
+
+body .aa-DetachedOverlay {
+  background: rgb(0 0 0 / 0.25);
+  backdrop-filter: blur(4px);
+}
+
+body .aa-DetachedContainer,
+body .aa-DetachedContainer .aa-Panel,
+body .aa-DetachedFormContainer,
+body .aa-Form,
+body .aa-Input {
+  background: light-dark(var(--popover), var(--muted));
+  color: var(--foreground);
+}
+
+body .aa-DetachedFormContainer {
+  padding: 0.5rem 1rem;
+  border: 0;
+}
+
+body .aa-Form,
+body .aa-Form:focus-within {
+  border: 0;
+  box-shadow: none;
+}
+
+body .aa-InputWrapper {
+  padding-left: 0.75rem;
+}
+
+body .aa-DetachedContainer .aa-PanelLayout {
+  padding: 0 0.5rem 0.5rem;
+}
+
+body .aa-GradientBottom {
+  display: none;
+}
+
+body .aa-Item {
+  min-height: 2.5rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius);
+}
+
+body .aa-Item[aria-selected='true'] {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+
+/* A hit inside a page has the section as its title and the page as its description. The page goes first, because
+   sections like "Request" repeat on every API page. */
+body .aa-ItemContentBody {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+body .aa-ItemContentTitle,
+body .aa-ItemContentDescription {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+body .aa-ItemContentTitle:not(:only-child) {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+/* The plugin makes the popup cover the whole screen on phones. It stays a card here, so tapping next to it closes it. */
+body .aa-DetachedContainer {
+  top: var(--gap);
+  bottom: auto;
+  width: auto;
+  height: auto;
+  max-width: 36rem;
+  margin: 0 var(--gap);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.2);
+}
+
+body .aa-DetachedContainer .aa-PanelLayout {
+  position: static;
+  max-height: min(60dvh, 40rem);
+}
+
+body .aa-DetachedCancelButton {
+  display: none;
+}
+
+@media (min-width: 681px) {
+  body .aa-DetachedContainer {
+    top: 12vh;
+    margin: 0 auto;
+  }
+}
+
+@media (min-width: 997px) {
+  .navbar__items:not(.navbar__items--right) {
+    flex: 0 0 auto;
+  }
+
+  .navbar__items--right,
+  .navbar__items--right > div:has(.search) {
+    flex: 1;
+  }
+}
+
+@media (max-width: 996px) {
+  .search__keys,
+  body .aa-DetachedSearchButtonPlaceholder,
+  body .aa-DetachedSearchButtonQuery {
+    display: none;
+  }
+
+  body .aa-DetachedSearchButton {
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+  }
+}

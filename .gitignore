@@ -1,0 +1,6 @@
+.direnv/
+.docusaurus/
+build/
+docs/api/
+node_modules/
+.DS_Store

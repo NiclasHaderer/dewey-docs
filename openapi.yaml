@@ -1,0 +1,5553 @@
+openapi: 3.0.1
+info:
+  title: Dewey
+  description: Audiobook server
+  version: 0.0.13
+servers:
+- url: http://localhost:8080
+paths:
+  /api/auth/jwks.json:
+    get:
+      tags:
+      - Sessions
+      summary: Retrieve Jwks
+      description: Show the public keys the server signs its tokens with
+      operationId: getApiAuthJwksJson
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeweyJWKs"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/auth/login:
+    post:
+      tags:
+      - Sessions
+      summary: Login user
+      description: Log in with a username and password and get a session token
+      operationId: postApiAuthLogin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeweyLoginUser"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeweyAccessToken"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/auth/logout:
+    post:
+      tags:
+      - Sessions
+      summary: Logout user
+      description: End a web app session
+      operationId: postApiAuthLogout
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/auth/register:
+    post:
+      tags:
+      - Sessions
+      summary: Register user
+      description: Create an account (the first account becomes an admin)
+      operationId: postApiAuthRegister
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeweyRegisterUser"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeweyUser"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/auth/user:
+    get:
+      tags:
+      - Users
+      summary: List users
+      description: List all accounts (admins only)
+      operationId: getApiAuthUser
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DeweyUserWithPermissions_UserPermissions"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - admin: []
+  /api/auth/user/current:
+    get:
+      tags:
+      - Me
+      summary: Get current user
+      description: View your account and permissions
+      operationId: getApiAuthUserCurrent
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeweyUserWithPermissions_UserPermissions"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/auth/user/sessions:
+    get:
+      tags:
+      - Sessions
+      summary: List sessions
+      description: List the devices you are logged in on
+      operationId: getApiAuthUserSessions
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LoginSession"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal-login: []
+  /api/auth/user/sessions/{id}:
+    delete:
+      tags:
+      - Sessions
+      summary: End session
+      description: Log one of your devices out
+      operationId: deleteApiAuthUserSessionsById
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal-login: []
+  /api/auth/user/tokens:
+    get:
+      tags:
+      - Access tokens
+      summary: List access tokens
+      description: "List your access tokens, without their secrets"
+      operationId: getApiAuthUserTokens
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AccessToken"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+    post:
+      tags:
+      - Access tokens
+      summary: Create access token
+      description: Create an access token and print its secret (needs your password)
+      operationId: postApiAuthUserTokens
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAccessToken"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedAccessToken"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal-login: []
+  /api/auth/user/tokens/{id}:
+    delete:
+      tags:
+      - Access tokens
+      summary: Revoke access token
+      description: "Revoke an access token, effective immediately (needs your password)"
+      operationId: deleteApiAuthUserTokensById
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal-login: []
+    patch:
+      tags:
+      - Access tokens
+      summary: Update access token
+      description: "Rename an access token or change its permissions, effective immediately\
+        \ (needs your password)"
+      operationId: patchApiAuthUserTokensById
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAccessToken"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessToken"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal-login: []
+  /api/auth/user/tokens/{id}/reveal:
+    post:
+      tags:
+      - Access tokens
+      summary: Reveal access token
+      description: Print the secret of an access token again (needs your password)
+      operationId: postApiAuthUserTokensByIdReveal
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordConfirmation"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevealedAccessToken"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal-login: []
+  /api/auth/user/{id}:
+    get:
+      tags:
+      - Users
+      summary: Get user
+      description: View an account
+      operationId: getApiAuthUserById
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeweyUser"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+    delete:
+      tags:
+      - Users
+      summary: Delete user
+      description: Delete an account
+      operationId: deleteApiAuthUserById
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal-login: []
+  /api/auth/user/{id}/password:
+    post:
+      tags:
+      - Users
+      summary: Update password
+      description: "Change the password of an account, which also revokes its access\
+        \ tokens"
+      operationId: postApiAuthUserByIdPassword
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeweyChangePassword"
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal-login: []
+  /api/auth/user/{id}/permissions:
+    put:
+      tags:
+      - Users
+      summary: Update permissions
+      description: Make an account an admin or set which libraries it can read or
+        write
+      operationId: putApiAuthUserByIdPermissions
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeweyModifyPermissions_UpdateUserPermissions"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeweyUser"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - admin-login: []
+  /api/auth/user/{id}/username:
+    post:
+      tags:
+      - Users
+      summary: Update username
+      description: Rename an account
+      operationId: postApiAuthUserByIdUsername
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeweyRenameUser"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeweyUser"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal-login: []
+  /api/fs:
+    get:
+      tags:
+      - Filesystem
+      summary: List folders at a certain path
+      description: List the folders at a path on the server
+      operationId: getApiFs
+      parameters:
+      - name: path
+        in: query
+        description: The folder on the server to list
+        required: true
+        schema:
+          type: string
+      - name: showHidden
+        in: query
+        description: Also list hidden folders
+        required: false
+        schema:
+          type: boolean
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FileSystemItem"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - admin: []
+  /api/jobs:
+    post:
+      tags:
+      - Jobs
+      summary: Start jobs
+      description: Scan or auto match libraries in the background
+      operationId: postApiJobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartJobs"
+      responses:
+        "202":
+          description: Accepted
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - admin: []
+  /api/jobs/schedule:
+    get:
+      tags:
+      - Jobs
+      summary: Get job schedule
+      description: Show when all libraries are scanned on their own
+      operationId: getApiJobsSchedule
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobSchedule"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - admin: []
+    put:
+      tags:
+      - Jobs
+      summary: Update job schedule
+      description: "Change when all libraries are scanned on their own, or turn it\
+        \ off with null"
+      operationId: putApiJobsSchedule
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateJobSchedule"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobSchedule"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - admin: []
+  /api/jobs/schedule/preview:
+    get:
+      tags:
+      - Jobs
+      summary: Preview job schedule
+      description: "Show when a cron expression would run next, without changing the\
+        \ schedule"
+      operationId: getApiJobsSchedulePreview
+      parameters:
+      - name: scanCron
+        in: query
+        description: "The cron expression to try, e.g. '0 4 * * *'"
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobSchedulePreview"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - admin: []
+  /api/libraries:
+    get:
+      tags:
+      - Libraries
+      summary: List libraries
+      description: List the libraries you can read
+      operationId: getApiLibraries
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Library"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+    post:
+      tags:
+      - Libraries
+      summary: Create library
+      description: Create a library from folders on the server and scan them (admins
+        only)
+      operationId: postApiLibraries
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLibrary"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Library"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - admin: []
+  /api/libraries/authors:
+    get:
+      tags:
+      - Authors
+      summary: List authors in all libraries
+      description: List the authors of every library you can read
+      operationId: getApiLibrariesAuthors
+      parameters:
+      - name: limit
+        in: query
+        description: "How many items to list, 20 by default"
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: offset
+        in: query
+        description: "How many items to skip, to page through the rest"
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: order
+        in: query
+        description: "Sort ascending or descending, ascending by default"
+        required: false
+        schema:
+          $ref: "#/components/schemas/Order"
+      - name: showInvisible
+        in: query
+        description: Also list items whose files are gone and that are about to be
+          deleted
+        required: false
+        schema:
+          type: boolean
+      - name: sort
+        in: query
+        description: "Sort by title or name, or by when it was added, by title or\
+          \ name by default"
+        required: false
+        schema:
+          $ref: "#/components/schemas/Sort"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedResponse_Author"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/books:
+    get:
+      tags:
+      - Books
+      summary: List books in all libraries
+      description: List the books of every library you can read
+      operationId: getApiLibrariesBooks
+      parameters:
+      - name: limit
+        in: query
+        description: "How many items to list, 20 by default"
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: offset
+        in: query
+        description: "How many items to skip, to page through the rest"
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: order
+        in: query
+        description: "Sort ascending or descending, ascending by default"
+        required: false
+        schema:
+          $ref: "#/components/schemas/Order"
+      - name: showInvisible
+        in: query
+        description: Also list items whose files are gone and that are about to be
+          deleted
+        required: false
+        schema:
+          type: boolean
+      - name: sort
+        in: query
+        description: "Sort by title or name, or by when it was added, by title or\
+          \ name by default"
+        required: false
+        schema:
+          $ref: "#/components/schemas/Sort"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedResponse_Book"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/search:
+    get:
+      tags:
+      - Libraries
+      summary: Search in all libraries
+      description: "Search books, authors and series in every library you can read"
+      operationId: getApiLibrariesSearch
+      parameters:
+      - name: author
+        in: query
+        description: Search authors for this name
+        required: false
+        schema:
+          type: string
+          nullable: true
+      - name: book
+        in: query
+        description: Search books for this title
+        required: false
+        schema:
+          type: string
+          nullable: true
+      - name: query
+        in: query
+        description: "Search books, authors and series for this text"
+        required: false
+        schema:
+          type: string
+          nullable: true
+      - name: series
+        in: query
+        description: Search series for this title
+        required: false
+        schema:
+          type: string
+          nullable: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LibrarySearchResult"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/series:
+    get:
+      tags:
+      - Series
+      summary: List series in all libraries
+      description: List the series of every library you can read
+      operationId: getApiLibrariesSeries
+      parameters:
+      - name: limit
+        in: query
+        description: "How many items to list, 20 by default"
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: offset
+        in: query
+        description: "How many items to skip, to page through the rest"
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: order
+        in: query
+        description: "Sort ascending or descending, ascending by default"
+        required: false
+        schema:
+          $ref: "#/components/schemas/Order"
+      - name: showInvisible
+        in: query
+        description: Also list items whose files are gone and that are about to be
+          deleted
+        required: false
+        schema:
+          type: boolean
+      - name: sort
+        in: query
+        description: "Sort by title or name, or by when it was added, by title or\
+          \ name by default"
+        required: false
+        schema:
+          $ref: "#/components/schemas/Sort"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedResponse_Series"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}:
+    get:
+      tags:
+      - Libraries
+      summary: Get library
+      description: View a library
+      operationId: getApiLibrariesByLibraryId
+      parameters:
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Library"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+    delete:
+      tags:
+      - Libraries
+      summary: Delete library
+      description: "Delete a library with its books, authors and series, keeping its\
+        \ files (admins only)"
+      operationId: deleteApiLibrariesByLibraryId
+      parameters:
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - admin: []
+    patch:
+      tags:
+      - Libraries
+      summary: Update library
+      description: Edit a library (admins only)
+      operationId: patchApiLibrariesByLibraryId
+      parameters:
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartialUpdateLibrary"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Library"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - admin: []
+  /api/libraries/{libraryId}/authors:
+    get:
+      tags:
+      - Authors
+      summary: List authors
+      description: List the authors of a library
+      operationId: getApiLibrariesByLibraryIdAuthors
+      parameters:
+      - name: limit
+        in: query
+        description: "How many items to list, 20 by default"
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: offset
+        in: query
+        description: "How many items to skip, to page through the rest"
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: order
+        in: query
+        description: "Sort ascending or descending, ascending by default"
+        required: false
+        schema:
+          $ref: "#/components/schemas/Order"
+      - name: showInvisible
+        in: query
+        description: Also list items whose files are gone and that are about to be
+          deleted
+        required: false
+        schema:
+          type: boolean
+      - name: sort
+        in: query
+        description: "Sort by title or name, or by when it was added, by title or\
+          \ name by default"
+        required: false
+        schema:
+          $ref: "#/components/schemas/Sort"
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedResponse_Author"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+    post:
+      tags:
+      - Authors
+      summary: Create author
+      description: Create an author
+      operationId: postApiLibrariesByLibraryIdAuthors
+      parameters:
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthorCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorDetailed"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/authors/autocomplete:
+    get:
+      tags:
+      - Authors
+      summary: Get author autocomplete
+      description: List the author names that start with a text
+      operationId: getApiLibrariesByLibraryIdAuthorsAutocomplete
+      parameters:
+      - name: query
+        in: query
+        description: The start of the text to complete
+        required: true
+        schema:
+          type: string
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NamedId"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/authors/{id}:
+    get:
+      tags:
+      - Authors
+      summary: Get author
+      description: View an author with their books
+      operationId: getApiLibrariesByLibraryIdAuthorsById
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorDetailed"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+    patch:
+      tags:
+      - Authors
+      summary: Update author
+      description: Edit an author
+      operationId: patchApiLibrariesByLibraryIdAuthorsById
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthorUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/authors/{id}/automatch:
+    post:
+      tags:
+      - Authors
+      summary: Auto match author
+      description: Match an author with the metadata agents and apply the best result
+      operationId: postApiLibrariesByLibraryIdAuthorsByIdAutomatch
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/books:
+    get:
+      tags:
+      - Books
+      summary: List books
+      description: List the books of a library
+      operationId: getApiLibrariesByLibraryIdBooks
+      parameters:
+      - name: limit
+        in: query
+        description: "How many items to list, 20 by default"
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: offset
+        in: query
+        description: "How many items to skip, to page through the rest"
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: order
+        in: query
+        description: "Sort ascending or descending, ascending by default"
+        required: false
+        schema:
+          $ref: "#/components/schemas/Order"
+      - name: showInvisible
+        in: query
+        description: Also list items whose files are gone and that are about to be
+          deleted
+        required: false
+        schema:
+          type: boolean
+      - name: sort
+        in: query
+        description: "Sort by title or name, or by when it was added, by title or\
+          \ name by default"
+        required: false
+        schema:
+          $ref: "#/components/schemas/Sort"
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedResponse_Book"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/books/autocomplete:
+    get:
+      tags:
+      - Books
+      summary: Get book autocomplete
+      description: List the book titles that start with a text
+      operationId: getApiLibrariesByLibraryIdBooksAutocomplete
+      parameters:
+      - name: query
+        in: query
+        description: The start of the text to complete
+        required: true
+        schema:
+          type: string
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TitledId"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/books/{id}:
+    get:
+      tags:
+      - Books
+      summary: Get book
+      description: View a book with its tracks and chapters
+      operationId: getApiLibrariesByLibraryIdBooksById
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookDetailed"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+    patch:
+      tags:
+      - Books
+      summary: Update book
+      description: Edit a book
+      operationId: patchApiLibrariesByLibraryIdBooksById
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/books/{id}/automatch:
+    post:
+      tags:
+      - Books
+      summary: Auto match book
+      description: Match a book with the metadata agents and apply the best result
+      operationId: postApiLibrariesByLibraryIdBooksByIdAutomatch
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/books/{id}/files:
+    get:
+      tags:
+      - Books
+      summary: List book files
+      description: Where the tracks of a book lie on the server (admins only)
+      operationId: getApiLibrariesByLibraryIdBooksByIdFiles
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BookFile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - admin: []
+  /api/libraries/{libraryId}/books/{id}/progress:
+    put:
+      tags:
+      - Books
+      summary: Set book progress
+      description: "Save your position in a book, in milliseconds from the start"
+      operationId: putApiLibrariesByLibraryIdBooksByIdProgress
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgressUpdate"
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/books/{id}/progress/dismissed:
+    put:
+      tags:
+      - Books
+      summary: Set book dismissed
+      description: "Hide a book from continue listening, or show it there again"
+      operationId: putApiLibrariesByLibraryIdBooksByIdProgressDismissed
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetDismissed"
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/books/{id}/progress/finished:
+    put:
+      tags:
+      - Books
+      summary: Set book finished
+      description: "Mark a book as finished or unfinished, keeping your position"
+      operationId: putApiLibrariesByLibraryIdBooksByIdProgressFinished
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetFinished"
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/books/{id}/rating:
+    put:
+      tags:
+      - Books
+      summary: Set book rating
+      description: "Rate a book from 0.5 to 5 stars in half steps, or clear your rating\
+        \ with null"
+      operationId: putApiLibrariesByLibraryIdBooksByIdRating
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetRating"
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/genres:
+    get:
+      tags:
+      - Genres
+      summary: List genres
+      description: List the genres of a library
+      operationId: getApiLibrariesByLibraryIdGenres
+      parameters:
+      - name: limit
+        in: query
+        description: "How many items to list, 20 by default"
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: offset
+        in: query
+        description: "How many items to skip, to page through the rest"
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: order
+        in: query
+        description: "Sort ascending or descending, ascending by default"
+        required: false
+        schema:
+          $ref: "#/components/schemas/Order"
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedResponse_Genre"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/genres/{name}:
+    get:
+      tags:
+      - Genres
+      summary: Get genre
+      description: View a genre with its books
+      operationId: getApiLibrariesByLibraryIdGenresByName
+      parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenreDetailed"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/metadata/author/search:
+    get:
+      tags:
+      - Metadata
+      summary: Search author metadata
+      description: Search authors at the metadata agents
+      operationId: getApiLibrariesByLibraryIdMetadataAuthorSearch
+      parameters:
+      - name: query
+        in: query
+        description: What to search for
+        required: true
+        schema:
+          type: string
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MetadataAuthor"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/metadata/author/{id}:
+    get:
+      tags:
+      - Metadata
+      summary: Get author metadata
+      description: View an author from a metadata agent
+      operationId: getApiLibrariesByLibraryIdMetadataAuthorById
+      parameters:
+      - name: provider
+        in: query
+        description: "The metadata agent the id is from, like audible"
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetadataAuthor"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/metadata/book/search:
+    get:
+      tags:
+      - Metadata
+      summary: Search book metadata
+      description: Search books at the metadata agents
+      operationId: getApiLibrariesByLibraryIdMetadataBookSearch
+      parameters:
+      - name: authorName
+        in: query
+        description: The name of the author
+        required: false
+        schema:
+          type: string
+          nullable: true
+      - name: keywords
+        in: query
+        description: Keywords the book should match
+        required: false
+        schema:
+          type: string
+          nullable: true
+      - name: language
+        in: query
+        description: The language of the book
+        required: false
+        schema:
+          nullable: true
+          allOf:
+          - $ref: "#/components/schemas/MetadataLanguage"
+      - name: narrator
+        in: query
+        description: The name of the narrator
+        required: false
+        schema:
+          type: string
+          nullable: true
+      - name: pageSize
+        in: query
+        description: How many results to ask the agents for
+        required: false
+        schema:
+          nullable: true
+          allOf:
+          - $ref: "#/components/schemas/MetadataSearchCount"
+      - name: query
+        in: query
+        description: What to search for
+        required: true
+        schema:
+          type: string
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MetadataBook"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/metadata/book/{id}:
+    get:
+      tags:
+      - Metadata
+      summary: Get book metadata
+      description: View a book from a metadata agent
+      operationId: getApiLibrariesByLibraryIdMetadataBookById
+      parameters:
+      - name: provider
+        in: query
+        description: "The metadata agent the id is from, like audible"
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetadataBook"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/metadata/book/{id}/chapters:
+    get:
+      tags:
+      - Metadata
+      summary: Get book chapter metadata
+      description: View the chapters of a book from a metadata agent
+      operationId: getApiLibrariesByLibraryIdMetadataBookByIdChapters
+      parameters:
+      - name: provider
+        in: query
+        description: "The metadata agent the id is from, like audible"
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetadataChapters"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/metadata/series/search:
+    get:
+      tags:
+      - Metadata
+      summary: Search series metadata
+      description: Search series at the metadata agents
+      operationId: getApiLibrariesByLibraryIdMetadataSeriesSearch
+      parameters:
+      - name: authorName
+        in: query
+        description: The name of the author
+        required: false
+        schema:
+          type: string
+          nullable: true
+      - name: query
+        in: query
+        description: What to search for
+        required: true
+        schema:
+          type: string
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MetadataSeries"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/metadata/series/{id}:
+    get:
+      tags:
+      - Metadata
+      summary: Get series metadata
+      description: View a series from a metadata agent
+      operationId: getApiLibrariesByLibraryIdMetadataSeriesById
+      parameters:
+      - name: provider
+        in: query
+        description: "The metadata agent the id is from, like audible"
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetadataSeries"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/narrators:
+    get:
+      tags:
+      - Narrators
+      summary: List narrators
+      description: List the narrators of a library
+      operationId: getApiLibrariesByLibraryIdNarrators
+      parameters:
+      - name: limit
+        in: query
+        description: "How many items to list, 20 by default"
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: offset
+        in: query
+        description: "How many items to skip, to page through the rest"
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: order
+        in: query
+        description: "Sort ascending or descending, ascending by default"
+        required: false
+        schema:
+          $ref: "#/components/schemas/Order"
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedResponse_Narrator"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/narrators/{name}:
+    get:
+      tags:
+      - Narrators
+      summary: Get narrator
+      description: View a narrator with the books they read
+      operationId: getApiLibrariesByLibraryIdNarratorsByName
+      parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NarratorDetailed"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/series:
+    get:
+      tags:
+      - Series
+      summary: List series
+      description: List the series of a library
+      operationId: getApiLibrariesByLibraryIdSeries
+      parameters:
+      - name: limit
+        in: query
+        description: "How many items to list, 20 by default"
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: offset
+        in: query
+        description: "How many items to skip, to page through the rest"
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: order
+        in: query
+        description: "Sort ascending or descending, ascending by default"
+        required: false
+        schema:
+          $ref: "#/components/schemas/Order"
+      - name: showInvisible
+        in: query
+        description: Also list items whose files are gone and that are about to be
+          deleted
+        required: false
+        schema:
+          type: boolean
+      - name: sort
+        in: query
+        description: "Sort by title or name, or by when it was added, by title or\
+          \ name by default"
+        required: false
+        schema:
+          $ref: "#/components/schemas/Sort"
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedResponse_Series"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+    post:
+      tags:
+      - Series
+      summary: Create series
+      description: Create a series
+      operationId: postApiLibrariesByLibraryIdSeries
+      parameters:
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeriesCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeriesDetailed"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/series/autocomplete:
+    get:
+      tags:
+      - Series
+      summary: Get series autocomplete
+      description: List the series titles that start with a text
+      operationId: getApiLibrariesByLibraryIdSeriesAutocomplete
+      parameters:
+      - name: query
+        in: query
+        description: The start of the text to complete
+        required: true
+        schema:
+          type: string
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TitledId"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/series/{id}:
+    get:
+      tags:
+      - Series
+      summary: Get series
+      description: View a series with its books in order
+      operationId: getApiLibrariesByLibraryIdSeriesById
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeriesDetailed"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+    patch:
+      tags:
+      - Series
+      summary: Update series
+      description: Edit a series
+      operationId: patchApiLibrariesByLibraryIdSeriesById
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeriesUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Series"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/libraries/{libraryId}/series/{id}/automatch:
+    post:
+      tags:
+      - Series
+      summary: Auto match series
+      description: Match a series with the metadata agents and apply the best result
+      operationId: postApiLibrariesByLibraryIdSeriesByIdAutomatch
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: libraryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Series"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/licenses:
+    get:
+      tags:
+      - Server
+      summary: List third party licenses
+      description: List the server's third-party licenses
+      operationId: getApiLicenses
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ThirdPartyLicense"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/me/continue-listening:
+    get:
+      tags:
+      - Me
+      summary: Get continue listening
+      description: "List the books you have started but not finished or dismissed,\
+        \ most recent first"
+      operationId: getApiMeContinueListening
+      parameters:
+      - name: limit
+        in: query
+        description: "How many items to list, 20 by default"
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/me/history:
+    get:
+      tags:
+      - Me
+      summary: Get listening history
+      description: "List when you listened to which book, newest first"
+      operationId: getApiMeHistory
+      parameters:
+      - name: limit
+        in: query
+        description: "How many items to list, 20 by default"
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: offset
+        in: query
+        description: "How many items to skip, to page through the rest"
+        required: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedResponse_ListeningHistoryEntry"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/me/next-in-series:
+    get:
+      tags:
+      - Me
+      summary: Get next in series
+      description: "List the next book of each series you finished a book of and have\
+        \ not started the next one of, most recent first"
+      operationId: getApiMeNextInSeries
+      parameters:
+      - name: limit
+        in: query
+        description: "How many items to list, 20 by default"
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/me/settings:
+    get:
+      tags:
+      - Me
+      summary: Get app settings
+      description: "Show your app settings, which every device you sign in on shares"
+      operationId: getApiMeSettings
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettings"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+    patch:
+      tags:
+      - Me
+      summary: Update app settings
+      description: Change the app settings you name and keep the rest
+      operationId: patchApiMeSettings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppSettingsUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettings"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/metadata-agents:
+    get:
+      tags:
+      - Scanners
+      summary: List metadata agents
+      description: "List the metadata agents, like Audible"
+      operationId: getApiMetadataAgents
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MetadataAgentApiModel"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - admin: []
+  /api/ping:
+    post:
+      tags:
+      - Server
+      summary: Ping server
+      description: Check that the server is up
+      operationId: postApiPing
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/scanners:
+    get:
+      tags:
+      - Scanners
+      summary: List file scanners
+      description: List the file scanners
+      operationId: getApiScanners
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FileScanner"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - admin: []
+  /api/stream/audio/{id}:
+    get:
+      tags:
+      - Files
+      summary: Get audio file
+      description: Download the audio file of a track
+      operationId: getApiStreamAudioById
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - media: []
+  /api/stream/images/{id}:
+    get:
+      tags:
+      - Files
+      summary: Get image file
+      description: "Download an image by its id, like a book's coverID or an author's\
+        \ imageID"
+      operationId: getApiStreamImagesById
+      parameters:
+      - name: size
+        in: query
+        required: false
+        schema:
+          $ref: "#/components/schemas/ImageSize"
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - media: []
+  /api/version:
+    get:
+      tags:
+      - Server
+      summary: Get api version
+      description: Show the API version of the server
+      operationId: getApiVersion
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiVersion"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    AccessToken:
+      required:
+      - createdAt
+      - expiresAt
+      - id
+      - lastUsedAt
+      - name
+      - permissions
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        id:
+          type: string
+          format: uuid
+        lastUsedAt:
+          type: string
+          format: date-time
+          nullable: true
+        name:
+          type: string
+        permissions:
+          $ref: "#/components/schemas/AccessTokenPermissions"
+    AccessTokenLibrary:
+      required:
+      - id
+      - permissions
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        permissions:
+          $ref: "#/components/schemas/LibraryPermissionLevel"
+    AccessTokenPermissions:
+      required:
+      - isAdmin
+      - libraries
+      type: object
+      properties:
+        isAdmin:
+          type: boolean
+        libraries:
+          type: array
+          nullable: true
+          items:
+            $ref: "#/components/schemas/AccessTokenLibrary"
+    ApiVersion:
+      required:
+      - release
+      - version
+      type: object
+      properties:
+        release:
+          type: string
+        version:
+          type: string
+    AppSettings:
+      required:
+      - wholeBookProgress
+      type: object
+      properties:
+        wholeBookProgress:
+          type: boolean
+    AppSettingsUpdate:
+      type: object
+      properties:
+        wholeBookProgress:
+          type: boolean
+    Author:
+      required:
+      - addedAt
+      - biography
+      - birthDate
+      - bornIn
+      - deathDate
+      - id
+      - image
+      - libraryId
+      - name
+      - provider
+      - providerID
+      - website
+      type: object
+      properties:
+        addedAt:
+          type: string
+          format: date-time
+        biography:
+          type: string
+          nullable: true
+        birthDate:
+          type: string
+          format: date
+          nullable: true
+        bornIn:
+          type: string
+          nullable: true
+        deathDate:
+          type: string
+          format: date
+          nullable: true
+        id:
+          type: string
+          format: uuid
+        image:
+          nullable: true
+          allOf:
+          - $ref: "#/components/schemas/Image"
+        libraryId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        provider:
+          type: string
+          nullable: true
+        providerID:
+          type: string
+          nullable: true
+        website:
+          type: string
+          nullable: true
+    AuthorCreate:
+      required:
+      - name
+      type: object
+      properties:
+        name:
+          type: string
+    AuthorDetailed:
+      required:
+      - addedAt
+      - biography
+      - birthDate
+      - books
+      - bornIn
+      - deathDate
+      - id
+      - image
+      - imageSizeBytes
+      - libraryId
+      - locked
+      - name
+      - provider
+      - providerID
+      - series
+      - website
+      type: object
+      properties:
+        addedAt:
+          type: string
+          format: date-time
+        biography:
+          type: string
+          nullable: true
+        birthDate:
+          type: string
+          format: date
+          nullable: true
+        books:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        bornIn:
+          type: string
+          nullable: true
+        deathDate:
+          type: string
+          format: date
+          nullable: true
+        id:
+          type: string
+          format: uuid
+        image:
+          nullable: true
+          allOf:
+          - $ref: "#/components/schemas/Image"
+        imageSizeBytes:
+          type: integer
+          format: int64
+          nullable: true
+        libraryId:
+          type: string
+          format: uuid
+        locked:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuthorField"
+        name:
+          type: string
+        provider:
+          type: string
+          nullable: true
+        providerID:
+          type: string
+          nullable: true
+        series:
+          type: array
+          items:
+            $ref: "#/components/schemas/Series"
+        website:
+          type: string
+          nullable: true
+    AuthorField:
+      type: string
+      enum:
+      - NAME
+      - PROVIDER
+      - PROVIDER_ID
+      - BIOGRAPHY
+      - IMAGE_ID
+      - WEBSITE
+      - BORN_IN
+      - BIRTH_DATE
+      - DEATH_DATE
+    AuthorUpdate:
+      type: object
+      properties:
+        biography:
+          type: string
+          nullable: true
+        birthDate:
+          type: string
+          format: date
+          nullable: true
+        books:
+          type: array
+          items:
+            type: string
+            format: uuid
+        bornIn:
+          type: string
+          nullable: true
+        deathDate:
+          type: string
+          format: date
+          nullable: true
+        image:
+          type: string
+          nullable: true
+        name:
+          type: string
+        provider:
+          type: string
+          nullable: true
+        providerID:
+          type: string
+          nullable: true
+        unlock:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuthorField"
+        website:
+          type: string
+          nullable: true
+    Book:
+      required:
+      - addedAt
+      - asin
+      - authors
+      - cover
+      - description
+      - durationMs
+      - genres
+      - id
+      - isbn
+      - language
+      - libraryId
+      - narrators
+      - positionMs
+      - provider
+      - providerID
+      - providerRating
+      - publisher
+      - releaseDate
+      - series
+      - status
+      - title
+      - userRating
+      type: object
+      properties:
+        addedAt:
+          type: string
+          format: date-time
+        asin:
+          type: string
+          nullable: true
+        authors:
+          type: array
+          items:
+            $ref: "#/components/schemas/NamedId"
+        cover:
+          nullable: true
+          allOf:
+          - $ref: "#/components/schemas/Image"
+        description:
+          type: string
+          nullable: true
+        durationMs:
+          type: integer
+          format: int64
+        genres:
+          type: array
+          items:
+            type: string
+        id:
+          type: string
+          format: uuid
+        isbn:
+          type: string
+          nullable: true
+        language:
+          nullable: true
+          allOf:
+          - $ref: "#/components/schemas/MetadataLanguage"
+        libraryId:
+          type: string
+          format: uuid
+        narrators:
+          type: array
+          items:
+            type: string
+        positionMs:
+          type: integer
+          format: int64
+        provider:
+          type: string
+          nullable: true
+        providerID:
+          type: string
+          nullable: true
+        providerRating:
+          type: number
+          format: float
+          nullable: true
+        publisher:
+          type: string
+          nullable: true
+        releaseDate:
+          type: string
+          format: date
+          nullable: true
+        series:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookSeries"
+        status:
+          $ref: "#/components/schemas/PlayStatus"
+        title:
+          type: string
+        userRating:
+          type: number
+          format: float
+          nullable: true
+    BookDetailed:
+      required:
+      - addedAt
+      - asin
+      - authors
+      - chapters
+      - cover
+      - coverSizeBytes
+      - description
+      - durationMs
+      - genres
+      - id
+      - isbn
+      - language
+      - libraryId
+      - locked
+      - narrators
+      - positionMs
+      - provider
+      - providerID
+      - providerRating
+      - publisher
+      - releaseDate
+      - series
+      - status
+      - title
+      - tracks
+      - userRating
+      type: object
+      properties:
+        addedAt:
+          type: string
+          format: date-time
+        asin:
+          type: string
+          nullable: true
+        authors:
+          type: array
+          items:
+            $ref: "#/components/schemas/NamedId"
+        chapters:
+          type: array
+          items:
+            $ref: "#/components/schemas/Chapter"
+        cover:
+          nullable: true
+          allOf:
+          - $ref: "#/components/schemas/Image"
+        coverSizeBytes:
+          type: integer
+          format: int64
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        durationMs:
+          type: integer
+          format: int64
+        genres:
+          type: array
+          items:
+            type: string
+        id:
+          type: string
+          format: uuid
+        isbn:
+          type: string
+          nullable: true
+        language:
+          nullable: true
+          allOf:
+          - $ref: "#/components/schemas/MetadataLanguage"
+        libraryId:
+          type: string
+          format: uuid
+        locked:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookField"
+        narrators:
+          type: array
+          items:
+            type: string
+        positionMs:
+          type: integer
+          format: int64
+        provider:
+          type: string
+          nullable: true
+        providerID:
+          type: string
+          nullable: true
+        providerRating:
+          type: number
+          format: float
+          nullable: true
+        publisher:
+          type: string
+          nullable: true
+        releaseDate:
+          type: string
+          format: date
+          nullable: true
+        series:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookSeries"
+        status:
+          $ref: "#/components/schemas/PlayStatus"
+        title:
+          type: string
+        tracks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Track"
+        userRating:
+          type: number
+          format: float
+          nullable: true
+    BookField:
+      type: string
+      enum:
+      - TITLE
+      - AUTHORS
+      - SERIES
+      - PROVIDER
+      - PROVIDER_ID
+      - PROVIDER_RATING
+      - RELEASE_DATE
+      - PUBLISHER
+      - LANGUAGE
+      - DESCRIPTION
+      - NARRATORS
+      - GENRES
+      - ISBN
+      - ASIN
+      - COVER_ID
+      - CHAPTERS
+    BookFile:
+      required:
+      - path
+      - trackId
+      type: object
+      properties:
+        path:
+          type: string
+        trackId:
+          type: string
+          format: uuid
+    BookSeries:
+      required:
+      - id
+      - index
+      - title
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        index:
+          type: number
+          format: float
+          nullable: true
+        title:
+          type: string
+    BookUpdate:
+      type: object
+      properties:
+        asin:
+          type: string
+          nullable: true
+        authors:
+          type: array
+          items:
+            type: string
+            format: uuid
+        chapters:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChapterMark"
+        cover:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        genres:
+          type: array
+          nullable: true
+          items:
+            type: string
+        isbn:
+          type: string
+          nullable: true
+        language:
+          nullable: true
+          allOf:
+          - $ref: "#/components/schemas/MetadataLanguage"
+        narrators:
+          type: array
+          nullable: true
+          items:
+            type: string
+        provider:
+          type: string
+          nullable: true
+        providerID:
+          type: string
+          nullable: true
+        providerRating:
+          type: number
+          format: float
+          nullable: true
+        publisher:
+          type: string
+          nullable: true
+        releaseDate:
+          type: string
+          format: date
+          nullable: true
+        series:
+          type: array
+          nullable: true
+          items:
+            $ref: "#/components/schemas/SeriesLink"
+        title:
+          type: string
+        unlock:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookField"
+    Chapter:
+      required:
+      - endMs
+      - startMs
+      - title
+      - trackId
+      type: object
+      properties:
+        endMs:
+          type: integer
+          format: int64
+        startMs:
+          type: integer
+          format: int64
+        title:
+          type: string
+          nullable: true
+        trackId:
+          type: string
+          format: uuid
+    ChapterMark:
+      required:
+      - startMs
+      - title
+      type: object
+      properties:
+        startMs:
+          type: integer
+          format: int64
+        title:
+          type: string
+          nullable: true
+    CreateAccessToken:
+      required:
+      - expiresAt
+      - name
+      - password
+      - permissions
+      type: object
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        name:
+          type: string
+        password:
+          type: string
+        permissions:
+          $ref: "#/components/schemas/AccessTokenPermissions"
+    CreatedAccessToken:
+      required:
+      - accessToken
+      - token
+      type: object
+      properties:
+        accessToken:
+          $ref: "#/components/schemas/AccessToken"
+        token:
+          type: string
+    DeweyAccessToken:
+      required:
+      - accessToken
+      type: object
+      properties:
+        accessToken:
+          type: string
+    DeweyChangePassword:
+      required:
+      - currentPassword
+      - newPassword
+      type: object
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+    DeweyJWKs:
+      required:
+      - keys
+      type: object
+      properties:
+        keys:
+          type: array
+          items:
+            $ref: "#/components/schemas/JWK"
+    DeweyLoginUser:
+      required:
+      - password
+      - username
+      type: object
+      properties:
+        password:
+          type: string
+        username:
+          type: string
+    DeweyModifyPermissions_UpdateUserPermissions:
+      required:
+      - permissions
+      type: object
+      properties:
+        permissions:
+          $ref: "#/components/schemas/UpdateUserPermissions"
+    DeweyRegisterUser:
+      required:
+      - password
+      - username
+      type: object
+      properties:
+        password:
+          type: string
+        username:
+          type: string
+    DeweyRenameUser:
+      required:
+      - username
+      type: object
+      properties:
+        username:
+          type: string
+    DeweyUser:
+      required:
+      - id
+      - username
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+    DeweyUserWithPermissions_UserPermissions:
+      required:
+      - id
+      - permissions
+      - username
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        permissions:
+          $ref: "#/components/schemas/UserPermissions"
+        username:
+          type: string
+    ErrorResponse:
+      required:
+      - error
+      - status
+      type: object
+      properties:
+        error:
+          type: string
+        status:
+          type: integer
+          format: int32
+        details:
+          nullable: true
+    FileScanner:
+      required:
+      - name
+      type: object
+      properties:
+        name:
+          type: string
+    FileSystemItem:
+      required:
+      - name
+      - parent
+      - path
+      type: object
+      properties:
+        name:
+          type: string
+        parent:
+          type: string
+          nullable: true
+        path:
+          type: string
+    Genre:
+      required:
+      - bookCount
+      - name
+      type: object
+      properties:
+        bookCount:
+          type: integer
+          format: int32
+        name:
+          type: string
+    GenreDetailed:
+      required:
+      - books
+      - name
+      type: object
+      properties:
+        books:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        name:
+          type: string
+    Image:
+      required:
+      - blur
+      - height
+      - id
+      - width
+      type: object
+      properties:
+        blur:
+          type: string
+          nullable: true
+        height:
+          type: integer
+          format: int32
+          nullable: true
+        id:
+          type: string
+          format: uuid
+        width:
+          type: integer
+          format: int32
+          nullable: true
+    ImageSize:
+      type: string
+      enum:
+      - ORIGINAL
+      - SMALL
+    JWK:
+      required:
+      - e
+      - kid
+      - kty
+      - "n"
+      - use
+      type: object
+      properties:
+        e:
+          type: string
+        kid:
+          type: string
+        kty:
+          type: string
+        "n":
+          type: string
+        use:
+          type: string
+    JobSchedule:
+      required:
+      - nextScanAt
+      - scanCron
+      - timeZone
+      type: object
+      properties:
+        nextScanAt:
+          type: string
+          format: date-time
+          nullable: true
+        scanCron:
+          type: string
+          description: "The cron expression all libraries are scanned by, or none\
+            \ if they are not scanned on a schedule"
+          nullable: true
+        timeZone:
+          type: string
+          description: "The time zone of the server, which the cron expression is\
+            \ in"
+    JobSchedulePreview:
+      required:
+      - nextScanAt
+      type: object
+      properties:
+        nextScanAt:
+          type: string
+          description: None if the cron expression is wrong or never runs
+          format: date-time
+          nullable: true
+    Library:
+      required:
+      - bookCount
+      - combineFileScannerFields
+      - combineMetadataAgentFields
+      - fileScanners
+      - folders
+      - icon
+      - id
+      - language
+      - metadataAgents
+      - name
+      - preferEmbeddedMetadata
+      - region
+      type: object
+      properties:
+        bookCount:
+          type: integer
+          format: int64
+        combineFileScannerFields:
+          type: boolean
+        combineMetadataAgentFields:
+          type: boolean
+        fileScanners:
+          type: array
+          items:
+            $ref: "#/components/schemas/FileScanner"
+        folders:
+          type: array
+          items:
+            type: string
+        icon:
+          type: string
+          nullable: true
+        id:
+          type: string
+          format: uuid
+        language:
+          $ref: "#/components/schemas/MetadataLanguage"
+        metadataAgents:
+          type: array
+          items:
+            $ref: "#/components/schemas/NamedMetadataAgent"
+        name:
+          type: string
+        preferEmbeddedMetadata:
+          type: boolean
+        region:
+          $ref: "#/components/schemas/MetadataRegion"
+    LibraryPermissionLevel:
+      type: string
+      enum:
+      - READONLY
+      - READ_WRITE
+    LibraryPermissions:
+      required:
+      - id
+      - name
+      - permissions
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        permissions:
+          $ref: "#/components/schemas/LibraryPermissionLevel"
+    LibrarySearchResult:
+      required:
+      - authors
+      - books
+      - series
+      type: object
+      properties:
+        authors:
+          type: array
+          items:
+            $ref: "#/components/schemas/Author"
+        books:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        series:
+          type: array
+          items:
+            $ref: "#/components/schemas/Series"
+    ListeningHistoryEntry:
+      required:
+      - book
+      - session
+      type: object
+      properties:
+        book:
+          $ref: "#/components/schemas/Book"
+        session:
+          $ref: "#/components/schemas/ListeningSession"
+    ListeningSession:
+      required:
+      - endPositionMs
+      - endedAt
+      - id
+      - listenedMs
+      - startPositionMs
+      - startedAt
+      type: object
+      properties:
+        endPositionMs:
+          type: integer
+          format: int64
+        endedAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          description: "Made up by the player, which sends the session again under\
+            \ the same id as it goes on"
+          format: uuid
+        listenedMs:
+          type: integer
+          description: "How long the book really played, without the pauses"
+          format: int64
+        startPositionMs:
+          type: integer
+          format: int64
+        startedAt:
+          type: string
+          format: date-time
+    LoginSession:
+      required:
+      - createdAt
+      - id
+      - lastUsedAt
+      - userAgent
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        lastUsedAt:
+          type: string
+          format: date-time
+        userAgent:
+          type: string
+          nullable: true
+    MetadataAgentApiModel:
+      required:
+      - name
+      - supportedRegions
+      type: object
+      properties:
+        name:
+          type: string
+        supportedRegions:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetadataRegion"
+    MetadataAgentID:
+      required:
+      - itemID
+      - provider
+      type: object
+      properties:
+        itemID:
+          type: string
+        provider:
+          type: string
+    MetadataAuthor:
+      required:
+      - biography
+      - birthDate
+      - bornIn
+      - deathDate
+      - id
+      - imageURL
+      - link
+      - name
+      - website
+      type: object
+      properties:
+        biography:
+          type: string
+          nullable: true
+        birthDate:
+          type: string
+          format: date
+          nullable: true
+        bornIn:
+          type: string
+          nullable: true
+        deathDate:
+          type: string
+          format: date
+          nullable: true
+        id:
+          $ref: "#/components/schemas/MetadataAgentID"
+        imageURL:
+          type: string
+          nullable: true
+        link:
+          type: string
+        name:
+          type: string
+          nullable: true
+        website:
+          type: string
+          nullable: true
+    MetadataBook:
+      required:
+      - asin
+      - authors
+      - coverURL
+      - description
+      - id
+      - isbn
+      - language
+      - link
+      - narrators
+      - providerRating
+      - publisher
+      - releaseDate
+      - series
+      - title
+      type: object
+      properties:
+        asin:
+          type: string
+          nullable: true
+        authors:
+          type: array
+          nullable: true
+          items:
+            $ref: "#/components/schemas/MetadataSearchAuthor"
+        coverURL:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        id:
+          $ref: "#/components/schemas/MetadataAgentID"
+        isbn:
+          type: string
+          nullable: true
+        language:
+          nullable: true
+          allOf:
+          - $ref: "#/components/schemas/MetadataLanguage"
+        link:
+          type: string
+          nullable: true
+        narrators:
+          type: array
+          items:
+            type: string
+        providerRating:
+          type: number
+          format: float
+          nullable: true
+        publisher:
+          type: string
+          nullable: true
+        releaseDate:
+          type: string
+          format: date
+          nullable: true
+        series:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetadataBookSeries"
+        title:
+          type: string
+          nullable: true
+    MetadataBookSeries:
+      required:
+      - id
+      - index
+      - link
+      - title
+      type: object
+      properties:
+        id:
+          $ref: "#/components/schemas/MetadataAgentID"
+        index:
+          type: number
+          format: float
+          nullable: true
+        link:
+          type: string
+        title:
+          type: string
+          nullable: true
+    MetadataChapters:
+      required:
+      - chapters
+      - runtimeMs
+      type: object
+      properties:
+        chapters:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChapterMark"
+        runtimeMs:
+          type: integer
+          format: int64
+    MetadataLanguage:
+      type: string
+      enum:
+      - Spanish
+      - English
+      - German
+      - French
+      - Italian
+      - Danish
+      - Finnish
+      - Norwegian
+      - Swedish
+      - Russian
+    MetadataRegion:
+      type: string
+      enum:
+      - AU
+      - CA
+      - DE
+      - ES
+      - FR
+      - IN
+      - IT
+      - JP
+      - US
+      - UK
+    MetadataSearchAuthor:
+      required:
+      - id
+      - link
+      - name
+      type: object
+      properties:
+        id:
+          $ref: "#/components/schemas/MetadataAgentID"
+        link:
+          type: string
+        name:
+          type: string
+          nullable: true
+    MetadataSearchBook:
+      required:
+      - authors
+      - coverURL
+      - id
+      - language
+      - link
+      - narrators
+      - releaseDate
+      - series
+      - title
+      type: object
+      properties:
+        authors:
+          type: array
+          nullable: true
+          items:
+            $ref: "#/components/schemas/MetadataSearchAuthor"
+        coverURL:
+          type: string
+          nullable: true
+        id:
+          $ref: "#/components/schemas/MetadataAgentID"
+        language:
+          nullable: true
+          allOf:
+          - $ref: "#/components/schemas/MetadataLanguage"
+        link:
+          type: string
+          nullable: true
+        narrators:
+          type: array
+          items:
+            type: string
+        releaseDate:
+          type: string
+          format: date
+          nullable: true
+        series:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetadataBookSeries"
+        title:
+          type: string
+          nullable: true
+    MetadataSearchCount:
+      type: string
+      enum:
+      - Small
+      - Medium
+      - Large
+      - ExtraLarge
+    MetadataSeries:
+      required:
+      - authors
+      - books
+      - coverURL
+      - description
+      - id
+      - link
+      - primaryWorks
+      - title
+      - totalBooks
+      type: object
+      properties:
+        authors:
+          type: array
+          nullable: true
+          items:
+            type: string
+        books:
+          type: array
+          nullable: true
+          items:
+            $ref: "#/components/schemas/MetadataSearchBook"
+        coverURL:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        id:
+          $ref: "#/components/schemas/MetadataAgentID"
+        link:
+          type: string
+        primaryWorks:
+          type: integer
+          format: int32
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        totalBooks:
+          type: integer
+          format: int32
+          nullable: true
+    NamedId:
+      required:
+      - id
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    NamedMetadataAgent:
+      required:
+      - name
+      type: object
+      properties:
+        name:
+          type: string
+    Narrator:
+      required:
+      - bookCount
+      - name
+      type: object
+      properties:
+        bookCount:
+          type: integer
+          format: int32
+        name:
+          type: string
+    NarratorDetailed:
+      required:
+      - books
+      - name
+      type: object
+      properties:
+        books:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        name:
+          type: string
+    Order:
+      type: string
+      enum:
+      - ASC
+      - DESC
+    PaginatedResponse_Author:
+      required:
+      - items
+      - limit
+      - offset
+      - total
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Author"
+        limit:
+          type: integer
+          format: int32
+        offset:
+          type: integer
+          format: int64
+        total:
+          type: integer
+          format: int64
+    PaginatedResponse_Book:
+      required:
+      - items
+      - limit
+      - offset
+      - total
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        limit:
+          type: integer
+          format: int32
+        offset:
+          type: integer
+          format: int64
+        total:
+          type: integer
+          format: int64
+    PaginatedResponse_Genre:
+      required:
+      - items
+      - limit
+      - offset
+      - total
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Genre"
+        limit:
+          type: integer
+          format: int32
+        offset:
+          type: integer
+          format: int64
+        total:
+          type: integer
+          format: int64
+    PaginatedResponse_ListeningHistoryEntry:
+      required:
+      - items
+      - limit
+      - offset
+      - total
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ListeningHistoryEntry"
+        limit:
+          type: integer
+          format: int32
+        offset:
+          type: integer
+          format: int64
+        total:
+          type: integer
+          format: int64
+    PaginatedResponse_Narrator:
+      required:
+      - items
+      - limit
+      - offset
+      - total
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Narrator"
+        limit:
+          type: integer
+          format: int32
+        offset:
+          type: integer
+          format: int64
+        total:
+          type: integer
+          format: int64
+    PaginatedResponse_Series:
+      required:
+      - items
+      - limit
+      - offset
+      - total
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Series"
+        limit:
+          type: integer
+          format: int32
+        offset:
+          type: integer
+          format: int64
+        total:
+          type: integer
+          format: int64
+    PartialUpdateLibrary:
+      type: object
+      properties:
+        combineFileScannerFields:
+          type: boolean
+        combineMetadataAgentFields:
+          type: boolean
+        fileScanners:
+          type: array
+          items:
+            $ref: "#/components/schemas/FileScanner"
+        folders:
+          type: array
+          items:
+            type: string
+        icon:
+          type: string
+          nullable: true
+        language:
+          $ref: "#/components/schemas/MetadataLanguage"
+        metadataAgents:
+          type: array
+          items:
+            $ref: "#/components/schemas/NamedMetadataAgent"
+        name:
+          type: string
+        preferEmbeddedMetadata:
+          type: boolean
+        region:
+          $ref: "#/components/schemas/MetadataRegion"
+    PasswordConfirmation:
+      required:
+      - password
+      type: object
+      properties:
+        password:
+          type: string
+    PlayStatus:
+      type: string
+      enum:
+      - UNPLAYED
+      - IN_PROGRESS
+      - FINISHED
+    ProgressUpdate:
+      required:
+      - at
+      - positionMs
+      - sessions
+      type: object
+      properties:
+        at:
+          type: string
+          description: "When the book was at this position, now if left out. An older\
+            \ position never replaces a newer one."
+          format: date-time
+          nullable: true
+        positionMs:
+          type: integer
+          format: int64
+        sessions:
+          type: array
+          description: "What was listened to since the last update, including sessions\
+            \ that are still going on"
+          items:
+            $ref: "#/components/schemas/ListeningSession"
+    RevealedAccessToken:
+      required:
+      - token
+      type: object
+      properties:
+        token:
+          type: string
+    Series:
+      required:
+      - addedAt
+      - authors
+      - bookCovers
+      - cover
+      - description
+      - genres
+      - id
+      - libraryId
+      - primaryWorks
+      - provider
+      - providerID
+      - title
+      - totalBooks
+      type: object
+      properties:
+        addedAt:
+          type: string
+          format: date-time
+        authors:
+          type: array
+          items:
+            $ref: "#/components/schemas/NamedId"
+        bookCovers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Image"
+        cover:
+          nullable: true
+          allOf:
+          - $ref: "#/components/schemas/Image"
+        description:
+          type: string
+          nullable: true
+        genres:
+          type: array
+          items:
+            type: string
+        id:
+          type: string
+          format: uuid
+        libraryId:
+          type: string
+          format: uuid
+        primaryWorks:
+          type: integer
+          format: int32
+          nullable: true
+        provider:
+          type: string
+          nullable: true
+        providerID:
+          type: string
+          nullable: true
+        title:
+          type: string
+        totalBooks:
+          type: integer
+          format: int32
+          nullable: true
+    SeriesCreate:
+      required:
+      - title
+      type: object
+      properties:
+        title:
+          type: string
+    SeriesDetailed:
+      required:
+      - addedAt
+      - authors
+      - bookCovers
+      - books
+      - cover
+      - description
+      - genres
+      - id
+      - libraryId
+      - locked
+      - narrators
+      - primaryWorks
+      - provider
+      - providerID
+      - title
+      - totalBooks
+      - yearRange
+      type: object
+      properties:
+        addedAt:
+          type: string
+          format: date-time
+        authors:
+          type: array
+          items:
+            $ref: "#/components/schemas/NamedId"
+        bookCovers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Image"
+        books:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+        cover:
+          nullable: true
+          allOf:
+          - $ref: "#/components/schemas/Image"
+        description:
+          type: string
+          nullable: true
+        genres:
+          type: array
+          items:
+            type: string
+        id:
+          type: string
+          format: uuid
+        libraryId:
+          type: string
+          format: uuid
+        locked:
+          type: array
+          items:
+            $ref: "#/components/schemas/SeriesField"
+        narrators:
+          type: array
+          items:
+            type: string
+        primaryWorks:
+          type: integer
+          format: int32
+          nullable: true
+        provider:
+          type: string
+          nullable: true
+        providerID:
+          type: string
+          nullable: true
+        title:
+          type: string
+        totalBooks:
+          type: integer
+          format: int32
+          nullable: true
+        yearRange:
+          nullable: true
+          allOf:
+          - $ref: "#/components/schemas/YearRange"
+    SeriesField:
+      type: string
+      enum:
+      - TITLE
+      - PROVIDER
+      - PROVIDER_ID
+      - TOTAL_BOOKS
+      - PRIMARY_WORKS
+      - COVER_ID
+      - DESCRIPTION
+    SeriesLink:
+      required:
+      - id
+      - index
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        index:
+          type: number
+          format: float
+          nullable: true
+    SeriesUpdate:
+      type: object
+      properties:
+        books:
+          type: array
+          items:
+            type: string
+            format: uuid
+        cover:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        primaryWorks:
+          type: integer
+          format: int32
+          nullable: true
+        provider:
+          type: string
+          nullable: true
+        providerID:
+          type: string
+          nullable: true
+        title:
+          type: string
+        totalBooks:
+          type: integer
+          format: int32
+          nullable: true
+        unlock:
+          type: array
+          items:
+            $ref: "#/components/schemas/SeriesField"
+    SetDismissed:
+      required:
+      - dismissed
+      type: object
+      properties:
+        dismissed:
+          type: boolean
+    SetFinished:
+      required:
+      - finished
+      type: object
+      properties:
+        finished:
+          type: boolean
+    SetRating:
+      required:
+      - rating
+      type: object
+      properties:
+        rating:
+          type: number
+          format: float
+          nullable: true
+    Sort:
+      type: string
+      enum:
+      - NAME
+      - ADDED
+    StartJobs:
+      discriminator:
+        propertyName: type
+        mapping:
+          auto-match: "#/components/schemas/StartJobsAutoMatch"
+          scan: "#/components/schemas/StartJobsScan"
+      oneOf:
+      - $ref: "#/components/schemas/StartJobsAutoMatch"
+      - $ref: "#/components/schemas/StartJobsScan"
+    StartJobsAutoMatch:
+      required:
+      - libraryIds
+      - type
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - auto-match
+        libraryIds:
+          type: array
+          nullable: true
+          items:
+            type: string
+            format: uuid
+    StartJobsScan:
+      required:
+      - libraryIds
+      - reanalyze
+      - type
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - scan
+        libraryIds:
+          type: array
+          nullable: true
+          items:
+            type: string
+            format: uuid
+        reanalyze:
+          type: boolean
+          description: "Read every file again, not only new and changed ones"
+    ThirdPartyLicense:
+      required:
+      - license
+      - licenseUrl
+      - name
+      - repository
+      - text
+      - version
+      type: object
+      properties:
+        license:
+          type: string
+        licenseUrl:
+          type: string
+          nullable: true
+        name:
+          type: string
+        repository:
+          type: string
+          nullable: true
+        text:
+          type: string
+          nullable: true
+        version:
+          type: string
+    TitledId:
+      required:
+      - id
+      - title
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+    Track:
+      required:
+      - book
+      - durationMs
+      - fileModifiedAt
+      - id
+      - sizeBytes
+      - title
+      - trackNr
+      type: object
+      properties:
+        book:
+          $ref: "#/components/schemas/TitledId"
+        durationMs:
+          type: integer
+          format: int64
+        fileModifiedAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        sizeBytes:
+          type: integer
+          format: int64
+        title:
+          type: string
+        trackNr:
+          type: integer
+          format: int32
+    UpdateAccessToken:
+      required:
+      - name
+      - password
+      - permissions
+      type: object
+      properties:
+        name:
+          type: string
+        password:
+          type: string
+        permissions:
+          $ref: "#/components/schemas/AccessTokenPermissions"
+    UpdateJobSchedule:
+      required:
+      - scanCron
+      type: object
+      properties:
+        scanCron:
+          type: string
+          description: "A cron expression like '0 4 * * *', or null to not scan on\
+            \ a schedule"
+          nullable: true
+    UpdateLibrary:
+      required:
+      - combineFileScannerFields
+      - combineMetadataAgentFields
+      - fileScanners
+      - folders
+      - icon
+      - language
+      - metadataAgents
+      - name
+      - preferEmbeddedMetadata
+      - region
+      type: object
+      properties:
+        combineFileScannerFields:
+          type: boolean
+        combineMetadataAgentFields:
+          type: boolean
+        fileScanners:
+          type: array
+          items:
+            $ref: "#/components/schemas/FileScanner"
+        folders:
+          type: array
+          items:
+            type: string
+        icon:
+          type: string
+          nullable: true
+        language:
+          $ref: "#/components/schemas/MetadataLanguage"
+        metadataAgents:
+          type: array
+          items:
+            $ref: "#/components/schemas/NamedMetadataAgent"
+        name:
+          type: string
+        preferEmbeddedMetadata:
+          type: boolean
+        region:
+          $ref: "#/components/schemas/MetadataRegion"
+    UpdateLibraryPermissions:
+      required:
+      - id
+      - permissions
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        permissions:
+          $ref: "#/components/schemas/LibraryPermissionLevel"
+    UpdateUserPermissions:
+      required:
+      - isAdmin
+      - libraries
+      type: object
+      properties:
+        isAdmin:
+          type: boolean
+        libraries:
+          type: array
+          items:
+            $ref: "#/components/schemas/UpdateLibraryPermissions"
+    UserPermissions:
+      required:
+      - isAdmin
+      - libraries
+      type: object
+      properties:
+        isAdmin:
+          type: boolean
+        libraries:
+          type: array
+          items:
+            $ref: "#/components/schemas/LibraryPermissions"
+    YearRange:
+      required:
+      - end
+      - start
+      type: object
+      properties:
+        end:
+          type: integer
+          format: int32
+        start:
+          type: integer
+          format: int32
+  securitySchemes:
+    normal:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    media:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    admin:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    normal-login:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    admin-login:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
