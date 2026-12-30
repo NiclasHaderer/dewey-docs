@@ -683,6 +683,10 @@ body .aa-DetachedCancelButton {
 }
 
 @media (max-width: 996px) {
+  .navbar__logo {
+    height: 2rem;
+  }
+
   .search__keys,
   body .aa-DetachedSearchButtonPlaceholder,
   body .aa-DetachedSearchButtonQuery {
