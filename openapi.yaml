@@ -2,9 +2,9 @@ openapi: 3.0.1
 info:
   title: Dewey
   description: Audiobook server
-  version: 0.0.13
+  version: 0.0.18
 servers:
-- url: http://localhost:8080
+- url: http://localhost:5959
 paths:
   /api/auth/jwks.json:
     get:
@@ -68,11 +68,32 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
   /api/auth/register:
+    get:
+      tags:
+      - Sessions
+      summary: Get registration
+      description: "Whether anyone can create an account, which is always the case\
+        \ for the first one"
+      operationId: getApiAuthRegister
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeweyRegistration"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
     post:
       tags:
       - Sessions
       summary: Register user
-      description: Create an account (the first account becomes an admin)
+      description: Create an account if the server allows it (the first account becomes
+        an admin)
       operationId: postApiAuthRegister
       requestBody:
         content:
@@ -128,6 +149,45 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
       security:
       - admin: []
+    post:
+      tags:
+      - Users
+      summary: Create user
+      description: "Create an account for someone else, confirmed with your own password\
+        \ (admins only)"
+      operationId: postApiAuthUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeweyCreateUser_UpdateUserPermissions"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeweyUser"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - admin-login: []
   /api/auth/user/current:
     get:
       tags:
@@ -520,8 +580,7 @@ paths:
       tags:
       - Users
       summary: Update password
-      description: "Change the password of an account, which also revokes its access\
-        \ tokens"
+      description: "Change the password of an account, given your own password"
       operationId: postApiAuthUserByIdPassword
       parameters:
       - name: id
@@ -3159,6 +3218,14 @@ paths:
       description: "List when you listened to which book, newest first"
       operationId: getApiMeHistory
       parameters:
+      - name: day
+        in: query
+        description: Only list what you started listening to on this day
+        required: false
+        schema:
+          type: string
+          format: date
+          nullable: true
       - name: limit
         in: query
         description: "How many items to list, 20 by default"
@@ -3173,6 +3240,12 @@ paths:
         schema:
           type: integer
           format: int64
+      - name: timeZone
+        in: query
+        description: "The time zone the days start and end in, e.g. Europe/Vienna"
+        required: false
+        schema:
+          type: string
       responses:
         "200":
           description: OK
@@ -3180,6 +3253,117 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PaginatedResponse_ListeningHistoryEntry"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/me/listened-books:
+    get:
+      tags:
+      - Me
+      summary: List listened books
+      description: "Rank books by how long you listened to them, leaving out deleted\
+        \ ones"
+      operationId: getApiMeListenedBooks
+      parameters:
+      - name: from
+        in: query
+        description: Only count what you started listening to on this day or later
+        required: false
+        schema:
+          type: string
+          format: date
+          nullable: true
+      - name: limit
+        in: query
+        description: "How many items to list, 20 by default"
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: timeZone
+        in: query
+        description: "The time zone the days start and end in, e.g. Europe/Vienna"
+        required: false
+        schema:
+          type: string
+      - name: to
+        in: query
+        description: Only count what you started listening to on this day or earlier
+        required: false
+        schema:
+          type: string
+          format: date
+          nullable: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ListenedBook"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - normal: []
+  /api/me/listening-days:
+    get:
+      tags:
+      - Me
+      summary: Get listening days
+      description: "Show how long you listened on each day, leaving out days without\
+        \ any"
+      operationId: getApiMeListeningDays
+      parameters:
+      - name: timeZone
+        in: query
+        description: "The time zone the days start and end in, e.g. Europe/Vienna"
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ListeningDay"
         "401":
           description: Unauthorized
           content:
@@ -3581,14 +3765,30 @@ components:
           type: string
     AppSettings:
       required:
+      - autoSleep
+      - continueListeningWeeks
       - wholeBookProgress
       type: object
       properties:
+        autoSleep:
+          $ref: "#/components/schemas/AutoSleep"
+        continueListeningWeeks:
+          type: integer
+          description: "A book not listened to for this many weeks drops out of continue\
+            \ listening, but keeps its position"
+          format: int32
         wholeBookProgress:
           type: boolean
     AppSettingsUpdate:
       type: object
       properties:
+        autoSleep:
+          $ref: "#/components/schemas/AutoSleep"
+        continueListeningWeeks:
+          type: integer
+          description: "A book not listened to for this many weeks drops out of continue\
+            \ listening, but keeps its position"
+          format: int32
         wholeBookProgress:
           type: boolean
     Author:
@@ -3778,6 +3978,26 @@ components:
         website:
           type: string
           nullable: true
+    AutoSleep:
+      required:
+      - enabled
+      - from
+      - minutes
+      - to
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        from:
+          type: string
+          description: Local time like 22:00
+        minutes:
+          type: integer
+          description: How long the sleep timer runs
+          format: int32
+        to:
+          type: string
+          description: "Local time like 06:00, on the next day if it is before from"
     Book:
       required:
       - addedAt
@@ -4178,12 +4398,34 @@ components:
     DeweyChangePassword:
       required:
       - currentPassword
+      - logoutOtherDevices
       - newPassword
+      - revokeAccessTokens
       type: object
       properties:
         currentPassword:
           type: string
+        logoutOtherDevices:
+          type: boolean
         newPassword:
+          type: string
+        revokeAccessTokens:
+          type: boolean
+    DeweyCreateUser_UpdateUserPermissions:
+      required:
+      - currentPassword
+      - password
+      - permissions
+      - username
+      type: object
+      properties:
+        currentPassword:
+          type: string
+        password:
+          type: string
+        permissions:
+          $ref: "#/components/schemas/UpdateUserPermissions"
+        username:
           type: string
     DeweyJWKs:
       required:
@@ -4206,9 +4448,12 @@ components:
           type: string
     DeweyModifyPermissions_UpdateUserPermissions:
       required:
+      - currentPassword
       - permissions
       type: object
       properties:
+        currentPassword:
+          type: string
         permissions:
           $ref: "#/components/schemas/UpdateUserPermissions"
     DeweyRegisterUser:
@@ -4221,11 +4466,24 @@ components:
           type: string
         username:
           type: string
+    DeweyRegistration:
+      required:
+      - firstUser
+      - open
+      type: object
+      properties:
+        firstUser:
+          type: boolean
+        open:
+          type: boolean
     DeweyRenameUser:
       required:
+      - currentPassword
       - username
       type: object
       properties:
+        currentPassword:
+          type: string
         username:
           type: string
     DeweyUser:
@@ -4473,6 +4731,29 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Series"
+    ListenedBook:
+      required:
+      - book
+      - listenedMs
+      type: object
+      properties:
+        book:
+          $ref: "#/components/schemas/Book"
+        listenedMs:
+          type: integer
+          format: int64
+    ListeningDay:
+      required:
+      - date
+      - listenedMs
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        listenedMs:
+          type: integer
+          format: int64
     ListeningHistoryEntry:
       required:
       - book
@@ -4480,7 +4761,10 @@ components:
       type: object
       properties:
         book:
-          $ref: "#/components/schemas/Book"
+          description: Null once the book or its files are deleted
+          nullable: true
+          allOf:
+          - $ref: "#/components/schemas/Book"
         session:
           $ref: "#/components/schemas/ListeningSession"
     ListeningSession:
