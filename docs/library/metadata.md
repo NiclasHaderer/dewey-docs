@@ -38,7 +38,20 @@ You can choose the metadata providers for each library.
   sources={{ light: '/img/metadata-scanners-light.webp', dark: '/img/metadata-scanners-dark.webp' }}
 />
 
-Do all this before the first scan if you can. New metadata providers, languages and regions don't change books that already have a match. You will have to [match those again](./maintenance.md#match-books-again).
+With the [CLI](../cli.md), this changes the same settings. You can leave out the ones you don't want to change.
+
+```bash
+dewey scanners metadata-agents
+dewey libraries edit <library-id> --body '{
+  "metadataAgents": [{"name": "audible"}, {"name": "audiobookdb"}],
+  "combineMetadataAgentFields": true,
+  "preferEmbeddedMetadata": true,
+  "language": "English",
+  "region": "US"
+}'
+```
+
+Do all this before the first scan if you can. New metadata providers, languages and regions don't change books that already have a match. You will have to [match those again](./maintenance.md#metadata-matching).
 
 If your files and the metadata provider disagree, **Prefer local to online metadata** in the library settings decides which one Dewey uses. Changes you make yourself through the UI or the CLI always win. Once you change a field in Dewey, scans and matches no longer change it.
 
@@ -58,7 +71,15 @@ Sometimes Dewey does not find the correct edition. In this case **Auto match** w
   sources={{ light: '/img/find-match-light.webp', dark: '/img/find-match-dark.webp' }}
 />
 
+With the CLI, search for the right edition, set its ASIN and match the book again. If you prefer local metadata, this only fills in what's missing.
+
+```bash
+dewey metadata search-books <library-id> "Murder on the Orient Express" --author-name "Agatha Christie"
+dewey books edit <library-id> <book-id> --body '{"asin": "B07664YTBY"}'
+dewey books auto-match <library-id> <book-id>
+```
+
 ## Related
 
 - [Organizing your files](./organize.md)
-- [Library maintenance](./maintenance.md), for scans and matching books again
+- [Library maintenance](./maintenance.md), for scans and metadata matching

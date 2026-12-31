@@ -68,6 +68,16 @@ Put the source you trust more on top. For example, if your files are well tagged
   sources={{ light: '/img/file-scanners-light.webp', dark: '/img/file-scanners-dark.webp' }}
 />
 
+With the [CLI](../cli.md), list the scanners you want to use in the right order.
+
+```bash
+dewey scanners file-scanners
+dewey libraries edit <library-id> --body '{
+  "fileScanners": [{"name": "AudioTagScanner"}, {"name": "AudioFolderScanner"}],
+  "combineFileScannerFields": true
+}'
+```
+
 ## Folder names
 
 The folder scanner understands these layouts.
@@ -140,7 +150,7 @@ Put the cover next to the audio files. If the book has disc folders, it can also
 * **File type:** `jpg`, `jpeg`, `png` or `webp`
 * **Size:** up to 16 MiB
 
-If you add or replace an image later, [scan again with **Reanalyze every file**](./scanning.md#start-a-scan), because Dewey doesn't notice it by itself.
+If you add or replace an image later, [scan again with **Reanalyze every file**](./maintenance.md#start-a-scan), because Dewey doesn't notice it by itself.
 
 ## How files become books
 
@@ -181,5 +191,5 @@ Dewey imports `aac`, `aiff`, `dsf`, `flac`, `m4a`, `m4b`, `m4p`, `mp3`, `ogg`, `
 ## Related
 
 - [Troubleshooting](../troubleshooting.md), if a book is missing or looks wrong
-- [Scans and schedules](./scanning.md)
+- [Library maintenance](./maintenance.md)
 - [Metadata](./metadata.md), for what Dewey looks up online
