@@ -2,6 +2,7 @@
 title: Install the audiobook server with Docker Compose
 sidebar_label: Docker
 description: Install Dewey with Docker or Docker Compose, and put it behind a reverse proxy to reach it over HTTPS.
+keywords: [deploy, setup]
 ---
 
 import TabItem from '@theme/TabItem'

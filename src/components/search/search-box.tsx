@@ -23,7 +23,7 @@ interface HitRowProps {
   onSelect?: () => void;
 }
 
-function HitRow({ hit: { type, url, title, excerpt }, id, isSelected, onSelect }: HitRowProps): ReactNode {
+function HitRow({ hit: { type, url, title, description, excerpt }, id, isSelected, onSelect }: HitRowProps): ReactNode {
   const row = useRef<HTMLDivElement>(null);
   const Icon = icons[type];
 
@@ -49,8 +49,12 @@ function HitRow({ hit: { type, url, title, excerpt }, id, isSelected, onSelect }
         </span>
         <span className={styles.text}>
           <span>{title}</span>
-          {/* Pagefind escapes the text of the page and only adds <mark>. */}
-          <span className={styles.excerpt} dangerouslySetInnerHTML={{ __html: excerpt }} />
+          {excerpt ? (
+            // Pagefind escapes the text of the page and only adds <mark>.
+            <span className={styles.excerpt} dangerouslySetInnerHTML={{ __html: excerpt }} />
+          ) : (
+            <span className={styles.excerpt}>{description}</span>
+          )}
         </span>
       </Link>
     </div>
