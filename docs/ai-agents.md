@@ -11,7 +11,7 @@ Any AI agent that can run shell commands, like Claude Code or Codex, can use Dew
 ## Prerequisites
 
 - The [CLI is installed](./cli.md#install-the-cli) on the machine the agent runs on.
-- You have a [backup](./backup.md#make-a-backup) in case the agent may edits your library, so you can undo its changes. Alternatively you can give your agent only read access.
+- You have a [backup](./backup.md#make-a-backup) if the agent may edit your library, so you can undo its changes. Alternatively you can give your agent only read access.
 
 ## Give it a token
 

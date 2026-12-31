@@ -9,7 +9,7 @@ description: Learn when Dewey notices new files, start a scan yourself, change t
 
 ## Library scans
 
-A scan goes through all files of a library and analyzes changed file. It runs:
+A scan goes through all files of a library and analyzes changed files. It runs:
 
 - when the server starts,
 - when you create a library, or edit it
@@ -44,7 +44,7 @@ While the scan is running, the same page shows its progress.
 
 To save time, a scan only reads files that are new, have a different size or a newer modification date. Some tag editors keep both the same, so Dewey misses the new tags. It also misses a new `cover.jpg`, because only audio files are watched for changes. **Reanalyze every file** reads everything again, but it takes longer.
 
-With the [CLI](../cli.md), you can scan all libraries, or reanalyze every file of a single one.
+With the [CLI](../cli.md), you can reanalyze every file of a single library.
 
 ```bash
 dewey jobs start --body '{"type": "scan", "reanalyze": true, "libraryIds": ["<library-id>"]}'
@@ -65,7 +65,7 @@ You have to be an admin for this too. All libraries share one schedule.
 | `0 */6 * * *` | Every 6 hours |
 | `30 3 * * 1` | Every Monday at 03:30 |
 
-With the CLI, you can show the schedule, try an expression and then set it. To turn the schedule off, set `scanCron` to `null`.
+You can also set the schedule with the CLI. To turn the schedule off, set `scanCron` to `null`.
 
 ```bash
 dewey jobs set-schedule --body '{"scanCron": "0 */6 * * *"}'

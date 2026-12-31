@@ -6,7 +6,7 @@ description: Share your libraries with family and friends, create access tokens 
 
 # Users and access
 
-I would recommend you give everyone who listens their own account. That way, Dewey remembers progress and ratings for each person, and you decide which libraries they can use. Most of the following functionalyt is only relevant for admins.
+I would recommend you give everyone who listens their own account. That way, Dewey remembers progress and ratings for each person, and you decide which libraries they can use. Only admins can create and manage accounts. Access tokens, passwords and logging out devices are relevant for everyone.
 
 ## Share libraries with other users
 
@@ -24,7 +24,7 @@ I would recommend you give everyone who listens their own account. That way, Dew
 
 | Access | What it allows |
 | --- | --- |
-| No access | Nothing, they don't any libraries |
+| No access | Nothing, they don't even see the library |
 | Read only | Listen, download, and keep their own progress and ratings |
 | Read & write | Also edit and match books, authors and series |
 | Admin rights | Read and write every library, and manage users, libraries, jobs and schedules |
