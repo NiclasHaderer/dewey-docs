@@ -6,7 +6,7 @@ description: Install Dewey Audiobooks, create your account and get your first li
 
 # Get started
 
-Dewey is a self-hosted audiobook server. It organizes your files into books, finds the covers and descriptions, and remembers where you stopped. You can listen in the browser or on Android, and script it using the CLI.
+Dewey is a self-hosted audiobook server. It organizes your files into books, finds the covers and descriptions, and remembers where you stopped. You can listen in the browser or on Android, and script it using the CLI. The name comes from [a library cat](./about.md#the-name).
 
 ## Set up Dewey
 

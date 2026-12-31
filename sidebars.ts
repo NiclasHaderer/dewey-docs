@@ -15,6 +15,7 @@ const sidebars: SidebarsConfig = {
     'ai-agents',
     'troubleshooting',
     'roadmap',
+    'about',
     { type: 'category', label: 'REST API Reference', items: apiSidebar },
   ],
 };
