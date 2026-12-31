@@ -102,7 +102,7 @@ You can always upgrade to a newer version, but downgrading is not always possibl
 
 3. Start Dewey with docker or docker compose.
 4. Open `http://<your-server>:5959` and register. The first account will be an admin. After that, signups are disabled unless you [turn them on](../users.md#share-libraries-with-other-users).
-5. [Create your first library](../library/organize.md#create-the-library).
+5. [Create your first library](../library/organize.md).
 
 If you want to fine tune your server more, see the settings in [Server configuration](../configuration.md), this is, however, not necessary.
 
