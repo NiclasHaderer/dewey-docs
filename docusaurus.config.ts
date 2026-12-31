@@ -18,7 +18,8 @@ const config: Config = {
   onBrokenAnchors: 'throw',
   future: {
     v4: true,
-    faster: true,
+    // The SWC minifier removes the quotes around attributes, and without them WhatsApp and Signal can't read the tags for link previews.
+    faster: { swcHtmlMinimizer: false },
     // The default only finds files by their absolute path, but the sitemap plugin asks for relative ones and would leave out every date.
     experimental_vcs: 'git-ad-hoc',
   },
