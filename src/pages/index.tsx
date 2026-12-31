@@ -71,6 +71,9 @@ export default function Home(): ReactNode {
       title="Self-hosted audiobook server"
       description={description}
     >
+      <Head>
+        <meta property="og:description" content="Dewey Audiobooks is a free, self-hosted audiobook server." />
+      </Head>
       <StructuredData />
       <main className={styles.page}>
         <header className={styles.hero}>
