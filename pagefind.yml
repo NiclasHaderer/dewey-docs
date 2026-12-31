@@ -1,0 +1,5 @@
+site: build
+root_selector: article
+exclude_selectors:
+  - .hash-link
+  - .theme-doc-toc-mobile

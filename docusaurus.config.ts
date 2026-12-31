@@ -5,31 +5,28 @@ import type { UserThemeConfig } from '@docusaurus/theme-common';
 import type * as OpenApiPlugin from 'docusaurus-plugin-openapi-docs';
 
 const config: Config = {
-  title: 'Dewey Docs',
-  tagline: 'Documentation for Dewey Audiobooks',
+  title: 'Dewey Audiobooks',
+  tagline: 'Your own self-hosted audiobook server',
   favicon: 'img/favicon.svg',
-  url: 'https://docs.dewey-audiobooks.com',
+  url: 'https://dewey-audiobooks.com',
   baseUrl: '/',
   trailingSlash: true,
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
   future: { v4: true, faster: true },
-  stylesheets: [
-    'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;700&display=fallback',
-  ],
 
   themes: [
     ['@docusaurus/theme-classic', { customCss: './src/css/custom.css' } satisfies ThemeOptions],
     'docusaurus-theme-openapi-docs',
-    // Listed as a theme because the classic theme's empty SearchBar would otherwise override this one.
-    ['@cmfcmf/docusaurus-search-local', { indexBlog: false }],
   ],
 
   plugins: [
+    '@docusaurus/plugin-sitemap',
+    '@docusaurus/plugin-content-pages',
     [
       '@docusaurus/plugin-content-docs',
       {
-        routeBasePath: '/',
+        routeBasePath: 'docs',
         sidebarPath: './sidebars.ts',
         docItemComponent: '@theme/ApiItem',
       } satisfies DocsOptions,
@@ -53,10 +50,11 @@ const config: Config = {
   ],
 
   themeConfig: {
+    image: 'img/social-card.png',
     colorMode: { respectPrefersColorScheme: true },
     api: { sidebarMethodBadges: true },
     prism: {
-      additionalLanguages: ['bash'],
+      additionalLanguages: ['bash', 'powershell'],
       theme: {
         plain: { color: 'var(--foreground)', backgroundColor: 'var(--popover)' },
         styles: [
@@ -64,6 +62,10 @@ const config: Config = {
           { types: ['string', 'char', 'attr-value'], style: { color: 'var(--code-string)' } },
           { types: ['number', 'boolean', 'constant'], style: { color: 'var(--code-number)' } },
           { types: ['keyword', 'builtin', 'function', 'tag'], style: { color: 'var(--link)' } },
+          { types: ['atrule', 'property', 'attr-name'], style: { color: 'var(--code-key)' } },
+          { types: ['variable', 'parameter'], style: { color: 'var(--code-variable)' } },
+          { types: ['placeholder'], style: { color: 'var(--muted-foreground)', fontStyle: 'italic' } },
+          { types: ['title'], style: { fontWeight: 'bold' } },
         ],
       },
     },
@@ -74,10 +76,13 @@ const config: Config = {
       { highlight: 'go', language: 'go', logoClass: 'go' },
     ],
     navbar: {
-      title: 'Dewey Docs',
+      title: 'Dewey',
       logo: { alt: 'Dewey', src: 'img/logo.svg' },
-      // Without this item the search goes after the theme switch.
-      items: [{ type: 'search', position: 'right' }],
+      items: [
+        { to: '/docs/', label: 'Docs', position: 'left' },
+        // Without this item the search goes after the theme switch.
+        { type: 'search', position: 'right' },
+      ],
     },
     footer: {
       copyright: 'Built with <a href="https://docusaurus.io">Docusaurus</a>',

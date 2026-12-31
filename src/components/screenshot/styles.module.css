@@ -1,0 +1,6 @@
+.screenshot {
+  display: block;
+  margin-bottom: var(--ifm-leading);
+  border: 1px solid var(--ifm-toc-border-color);
+  border-radius: var(--radius-xl);
+}

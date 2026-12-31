@@ -1,0 +1,30 @@
+.showcase {
+  position: relative;
+  margin: 1.5rem 0 2rem;
+  padding: 5% 11% 8% 5%;
+  border-radius: calc(var(--radius) * 2);
+  background:
+    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--primary) 35%, transparent), transparent 65%),
+    radial-gradient(circle at 0 0, color-mix(in srgb, var(--primary) 12%, transparent), transparent 55%), var(--popover);
+}
+
+.desktop {
+  width: 100%;
+  border-radius: var(--radius);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 20px 40px -12px rgb(0 0 0 / 0.35);
+}
+
+/* The radii are percentages, so the corners keep their shape at every size. */
+.mobile {
+  position: absolute;
+  right: 4%;
+  bottom: 5%;
+  width: 20%;
+  border: clamp(2px, 0.4vw, 5px) solid #14181d;
+  border-radius: 13% / 6%;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.15),
+    0 20px 40px -8px rgb(0 0 0 / 0.5);
+}

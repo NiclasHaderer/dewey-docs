@@ -1,0 +1,66 @@
+/* :where() lets the class a page passes in win, no matter which stylesheet loads first. */
+:where(.thumbnail) {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  vertical-align: top;
+}
+
+.thumbnail:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.thumbnail img {
+  width: 100%;
+  height: auto;
+  vertical-align: top;
+}
+
+.badge {
+  position: absolute;
+  top: clamp(0.25rem, 1vw, 0.625rem);
+  right: clamp(0.25rem, 1vw, 0.625rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(1.25rem, 3vw, 1.75rem);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  transition: background-color 150ms;
+}
+
+.badge svg {
+  width: 50%;
+  height: 50%;
+}
+
+.thumbnail:is(:hover, :focus-visible) .badge {
+  background: var(--primary);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .thumbnail {
+    transition: scale 150ms;
+  }
+
+  .thumbnail:hover {
+    scale: 1.02;
+  }
+}
+
+/* Only there to make the page behind PhotoSwipe inert. PhotoSwipe draws the background itself. */
+.viewer {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.viewer::backdrop {
+  background: none;
+}
