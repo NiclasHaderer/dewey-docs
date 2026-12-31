@@ -1,5 +1,7 @@
+import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import type { ReactNode } from 'react';
 import Showcase from '../components/showcase';
@@ -35,12 +37,41 @@ const features = [
   },
 ];
 
+const description =
+  'Dewey Audiobooks is a free, self-hosted audiobook server. Run it with Docker, listen to your own audiobooks in the browser and share them with your family.';
+
+function StructuredData(): ReactNode {
+  const { siteConfig } = useDocusaurusContext();
+  const site = { name: siteConfig.title, alternateName: 'Dewey', url: siteConfig.url };
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebSite', ...site },
+      {
+        '@type': 'SoftwareApplication',
+        ...site,
+        description,
+        applicationCategory: 'MultimediaApplication',
+        operatingSystem: 'Docker, Android',
+        image: useBaseUrl('/img/social-card.png', { absolute: true }),
+        offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+      },
+    ],
+  };
+  return (
+    <Head>
+      <script type="application/ld+json">{JSON.stringify(data)}</script>
+    </Head>
+  );
+}
+
 export default function Home(): ReactNode {
   return (
     <Layout
       title="Self-hosted audiobook server"
-      description="Dewey Audiobooks is a free, self-hosted audiobook server. Run it with Docker, listen to your own audiobooks in the browser and share them with your family."
+      description={description}
     >
+      <StructuredData />
       <main className={styles.page}>
         <header className={styles.hero}>
           <div>

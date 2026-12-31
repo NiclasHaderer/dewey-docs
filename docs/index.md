@@ -1,5 +1,6 @@
 ---
-title: Get started
+title: Get started with Dewey
+sidebar_label: Get started
 description: Install Dewey Audiobooks, create your account and get your first library running.
 ---
 

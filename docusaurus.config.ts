@@ -1,5 +1,6 @@
 import type { Config } from '@docusaurus/types';
 import type { Options as DocsOptions } from '@docusaurus/plugin-content-docs';
+import type { Options as SitemapOptions } from '@docusaurus/plugin-sitemap';
 import type { Options as ThemeOptions } from '@docusaurus/theme-classic';
 import type { UserThemeConfig } from '@docusaurus/theme-common';
 import type * as OpenApiPlugin from 'docusaurus-plugin-openapi-docs';
@@ -13,7 +14,12 @@ const config: Config = {
   trailingSlash: true,
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
-  future: { v4: true, faster: true },
+  future: {
+    v4: true,
+    faster: true,
+    // The default only finds files by their absolute path, but the sitemap plugin asks for relative ones and would leave out every date.
+    experimental_vcs: 'git-ad-hoc',
+  },
 
   themes: [
     ['@docusaurus/theme-classic', { customCss: './src/css/custom.css' } satisfies ThemeOptions],
@@ -21,7 +27,7 @@ const config: Config = {
   ],
 
   plugins: [
-    '@docusaurus/plugin-sitemap',
+    ['@docusaurus/plugin-sitemap', { lastmod: 'date' } satisfies SitemapOptions],
     '@docusaurus/plugin-content-pages',
     [
       '@docusaurus/plugin-content-docs',
