@@ -5,6 +5,8 @@ import type { Options as ThemeOptions } from '@docusaurus/theme-classic';
 import type { UserThemeConfig } from '@docusaurus/theme-common';
 import type * as OpenApiPlugin from 'docusaurus-plugin-openapi-docs';
 
+const github = 'https://github.com/NiclasHaderer/dewey-audiobooks';
+
 const config: Config = {
   title: 'Dewey Audiobooks',
   tagline: 'Your own self-hosted audiobook server',
@@ -86,12 +88,13 @@ const config: Config = {
       logo: { alt: 'Dewey', src: 'img/logo.svg' },
       items: [
         { to: '/docs/', label: 'Docs', position: 'left' },
+        { href: github, label: 'GitHub', position: 'left' },
         // Without this item the search goes after the theme switch.
         { type: 'search', position: 'right' },
       ],
     },
     footer: {
-      copyright: 'Built with <a href="https://docusaurus.io">Docusaurus</a>',
+      copyright: `<a href="${github}">Source code on GitHub</a> | Built with <a href="https://docusaurus.io">Docusaurus</a>`,
     },
   } satisfies UserThemeConfig & { api: { sidebarMethodBadges: boolean }; languageTabs: Record<string, string>[] },
 };

@@ -109,6 +109,13 @@ svg.lucide.lucide {
   height: 1.25rem;
 }
 
+:is(.navbar__link, .navbar-sidebar .menu__link) .lucide {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-left: 0.25rem;
+  vertical-align: -0.0625rem;
+}
+
 .navbar__logo {
   height: 3rem;
 }
