@@ -53,7 +53,7 @@ function StructuredData(): ReactNode {
         description,
         applicationCategory: 'MultimediaApplication',
         operatingSystem: 'Docker, Android',
-        image: useBaseUrl('/img/social-card.png', { absolute: true }),
+        image: useBaseUrl('/img/social-card.jpg', { absolute: true }),
         offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
       },
     ],

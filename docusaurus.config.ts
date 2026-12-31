@@ -58,7 +58,13 @@ const config: Config = {
   ],
 
   themeConfig: {
-    image: 'img/social-card.png',
+    // WhatsApp only shows pictures below 600 KB.
+    image: 'img/social-card.jpg',
+    metadata: [
+      { property: 'og:site_name', content: 'Dewey Audiobooks' },
+      { property: 'og:image:width', content: '1200' },
+      { property: 'og:image:height', content: '630' },
+    ],
     colorMode: { respectPrefersColorScheme: true },
     api: { sidebarMethodBadges: true },
     prism: {
