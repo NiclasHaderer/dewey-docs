@@ -13,7 +13,7 @@ Since everyone is getting hacked at the moment, I think it is important to detai
 - **Passwords** are only stored as Argon2id hashes, so nobody can read them, not even you.
 - **Guessing passwords** is slow, because Dewey only allows 10 attempts per minute for each user and network.
 - **Registration** closes after the first account. After that, only you decide who gets one, unless you [let people sign up themselves](./users.md#let-people-sign-up-themselves). Either way, you choose [which libraries they can use](./users.md#share-libraries-with-other-users).
-- **Changes to accounts** need your own password again. If someone gets to a browser where you're logged in as an admin, they can't add accounts or take one over.
+- **Changes to accounts** need your own password again. If someone gets to a browser where you're logged in as an admin, they can't take over an account or make anyone an admin.
 - **Changing your password** logs out your other devices, unless you untick it. You can also [revoke all your access tokens](./users.md#change-your-password) at the same time.
 - **Access tokens** can't change your password, manage users or create other tokens, so a leaked one can't be used to take over your account.
 - **The database and the signing key** are created so that only the user of the server can read them.
