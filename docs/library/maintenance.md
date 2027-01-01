@@ -56,7 +56,7 @@ dewey jobs start --body '{"type": "scan", "reanalyze": true, "libraryIds": ["<li
 
 You have to be an admin for this too. All libraries share one schedule.
 
-1. Go to **Settings > Server** and click the next run next to **Scan schedule**.
+1. Go to **Settings > Server** and click the button next to **Scan schedule**.
 2. Pick every day, every week or your own cron expression, or turn the schedule off.
 
 | Cron expression | When it runs |

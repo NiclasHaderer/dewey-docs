@@ -55,7 +55,7 @@ Scripts, [AI agents](./ai-agents.md) and the [CLI](./cli.md) log in with an acce
   sources={{ light: '/img/create-token-light.webp', dark: '/img/create-token-dark.webp' }}
 />
 
-A token can never do more than your own account. It also can't change your password, manage users or create other tokens, not even with admin rights.
+A token can never do more than your own account. It also can't change your password, manage users, let people sign up themselves or create other tokens, not even with admin rights.
 
 ## Change your password
 
