@@ -27,7 +27,7 @@ I would recommend you give everyone who listens their own account. That way, Dew
 | No access | Nothing, they don't even see the library |
 | Read only | Listen, download, and keep their own progress and ratings |
 | Read & write | Also edit and match books, authors and series |
-| Admin rights | Read and write every library, and manage users, libraries, jobs and schedules |
+| Admin rights | Read and write every library, and manage users, libraries, jobs and the server settings |
 
 When you create a new library, only admins can see it until you give other people access.
 
@@ -37,7 +37,7 @@ If you delete a user, their progress and ratings are deleted too.
 
 ### Let people sign up themselves
 
-Set [`DEWEY_ALLOW_NEW_SIGNUPS`](./configuration.md#environment-variables) to `true`. Then anyone who can reach your server can create an account, but they don't see any library until you give them access.
+Go to **Settings > Server** and turn on **Anyone can create an account**. Then anyone who can reach your server can sign up, but they don't see any library until you give them access. You can turn it off again at any time, and the accounts people already created stay.
 
 ## Use access tokens for scripts
 

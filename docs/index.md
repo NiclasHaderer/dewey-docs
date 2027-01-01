@@ -19,7 +19,7 @@ Dewey currently only runs in Docker. Other platforms are [planned](./roadmap.md)
 :::
 
 1. [Install Dewey](./install/docker.md) with Docker. On unRAID, follow the [unRAID guide](./install/unraid.md) in addition to the Docker one.
-2. Open Dewey in your browser and register (the default port is 5959). The first account will be made an admin, after that signups are closed until you explicitly enable them. Admins can still create accounts, even with signups disabled.
+2. Open Dewey in your browser and register (the default port is 5959). The first account will be made an admin, after that signups are closed until you explicitly [enable them](./users.md#let-people-sign-up-themselves). Admins can still create accounts, even with signups disabled.
 3. Go to **Settings > Libraries**, create a library and pick the folders your audiobooks are in. If you're not sure Dewey will understand your folders, have a look at [Organizing your files](./library/organize.md) first.
 4. Wait for the first scan. Your books show up while it runs, with **Settings > Jobs** showing you the progress.
 5. Pick a book and press play.
