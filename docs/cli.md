@@ -50,7 +50,7 @@ dewey books list <library-id> --limit 50
 dewey me continue-listening
 ```
 
-If you're stuck, add `--help` to any command.
+If you're stuck, add `--help` to any command. `dewey help agents` shows every command on one page, along with tips for [AI agents](./ai-agents.md).
 
 ## Updating fields
 
